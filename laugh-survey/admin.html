@@ -231,6 +231,9 @@ async function renderResultadosTab(){
   const jefeNeeded = emps.filter(e=>e.jefeId).length;
 
   let html = `
+    <div class="row-flex" style="justify-content:flex-end;margin-bottom:10px;">
+      <button class="btn btn-ghost" style="flex:0 0 auto;" onclick="resetAllResponses()">Borrar todas las respuestas (test)</button>
+    </div>
     <div class="stat-grid">
       <div class="stat"><div class="n">${emps.length}</div><div class="l">Empleados cargados</div></div>
       <div class="stat"><div class="n">${selfDoneCount}/${emps.length}</div><div class="l">Autoevaluaciones</div></div>
@@ -288,6 +291,7 @@ async function renderResultadosTab(){
           <span>${esc(emp.name)}</span>
           <span class="summary-badges">
             <span class="badge ${selfDone?'ok':'pending'}">${selfDone?'Autoeval OK':'Autoeval pendiente'}</span>
+            <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px;" onclick="event.preventDefault(); resetEmpResponses('${emp.id}','${esc(emp.name).replace(/'/g,"\\'")}')">Borrar respuestas</button>
           </span>
         </summary>
         <div class="detail-body">
@@ -319,6 +323,19 @@ async function renderResultadosTab(){
     `;
   }
   document.getElementById('adminBody').innerHTML = html;
+}
+
+async function resetEmpResponses(id, name){
+  if(!confirm(`¿Borrar las respuestas cargadas de ${name}? (autoevaluación, evaluación a jefe, a pares y a reportes que haya enviado esta persona)`)) return;
+  const {error} = await supabase.from('responses').delete().eq('employee_id', id);
+  if(error){ alert('No se pudo borrar: '+error.message); return; }
+  render();
+}
+async function resetAllResponses(){
+  if(!confirm('¿Borrar TODAS las respuestas de TODAS las personas? El organigrama (equipos, empleados, jefes) no se toca, solo las respuestas de la encuesta.')) return;
+  const {error} = await supabase.from('responses').delete().neq('employee_id', '00000000-0000-0000-0000-000000000000');
+  if(error){ alert('No se pudo borrar: '+error.message); return; }
+  render();
 }
 
 async function boot(){
