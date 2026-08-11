@@ -232,7 +232,7 @@ async function renderResultadosTab(){
 
   let html = `
     <div class="row-flex" style="justify-content:flex-end;margin-bottom:10px;">
-      <button class="btn btn-ghost" style="flex:0 0 auto;" onclick="resetAllResponses()">Borrar todas las respuestas (test)</button>
+      <button class="btn btn-ghost" id="resetAllBtn" style="flex:0 0 auto;">Borrar todas las respuestas (test)</button>
     </div>
     <div class="stat-grid">
       <div class="stat"><div class="n">${emps.length}</div><div class="l">Empleados cargados</div></div>
@@ -291,7 +291,7 @@ async function renderResultadosTab(){
           <span>${esc(emp.name)}</span>
           <span class="summary-badges">
             <span class="badge ${selfDone?'ok':'pending'}">${selfDone?'Autoeval OK':'Autoeval pendiente'}</span>
-            <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px;" onclick="event.preventDefault(); resetEmpResponses('${emp.id}','${esc(emp.name).replace(/'/g,"\\'")}')">Borrar respuestas</button>
+            <button class="btn btn-ghost reset-emp-btn" style="padding:4px 10px;font-size:11px;" data-id="${emp.id}" data-name="${esc(emp.name)}">Borrar respuestas</button>
           </span>
         </summary>
         <div class="detail-body">
@@ -323,6 +323,14 @@ async function renderResultadosTab(){
     `;
   }
   document.getElementById('adminBody').innerHTML = html;
+  const resetAllBtn = document.getElementById('resetAllBtn');
+  if(resetAllBtn) resetAllBtn.addEventListener('click', resetAllResponses);
+  document.querySelectorAll('.reset-emp-btn').forEach(btn=>{
+    btn.addEventListener('click', (ev)=>{
+      ev.preventDefault();
+      resetEmpResponses(btn.dataset.id, btn.dataset.name);
+    });
+  });
 }
 
 async function resetEmpResponses(id, name){
