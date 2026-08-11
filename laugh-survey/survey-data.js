@@ -52,5 +52,32 @@ export const PEER_OPEN = [
   {id:'sugerencia', label:'¿Qué le sugerirías para mejorar?'},
 ];
 
+export const DOWN_SECTIONS = [
+  {title:'1 · Cultura Laugh', subtitle:'Cuánto representa la cultura de la empresa en su día a día.', items:[
+    {id:'c1', text:'Colabora con otros equipos más allá de su propia área.'},
+    {id:'c2', text:'Propone mejoras y se hace cargo de llevarlas adelante.'},
+    {id:'c3', text:'Prioriza los objetivos de la empresa antes que los de su área.'},
+  ]},
+  {title:'2 · Compromiso y Cumplimiento', subtitle:'Su confiabilidad profesional.', items:[
+    {id:'k1', text:'Cumple con los compromisos que asume, en tiempo y forma.'},
+    {id:'k2', text:'Respeta las políticas de la compañía (presencialidad, puntualidad, organización de vacaciones).'},
+    {id:'k3', text:'Avisa con anticipación cuando un compromiso puede desviarse.'},
+  ]},
+  {title:'3 · Eficiencia e Impacto', subtitle:'Los resultados concretos de su trabajo.', items:[
+    {id:'e1', text:'La calidad de su trabajo requiere poca revisión de otros.'},
+    {id:'e2', text:'Resuelve los problemas de su rol sin esperar que le digan cómo.'},
+    {id:'e3', text:'Busca constantemente formas de hacer mejor su trabajo (mejora continua).'},
+  ]},
+  {title:'4 · Metodología y Herramientas', subtitle:'Su forma de trabajar dentro del sistema Laugh.', items:[
+    {id:'m1', text:'Usa las herramientas de la compañía (Notion, ClickUp, Slack, Drive, CRM) de forma consistente.'},
+    {id:'m2', text:'Documenta sus procesos y mantiene la información actualizada.'},
+    {id:'m3', text:'Hace seguimiento de sus tareas y llega preparado/a a las reuniones.'},
+  ]},
+];
+export const DOWN_OPEN = [
+  {id:'fortaleza', label:'¿Cuál fue su principal fortaleza este período?'},
+  {id:'desarrollo', label:'¿Qué debería desarrollar o mejorar el próximo período?'},
+];
+
 export function esc(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 export function avg(nums){ return nums.length ? (nums.reduce((a,b)=>a+b,0)/nums.length) : null; }
