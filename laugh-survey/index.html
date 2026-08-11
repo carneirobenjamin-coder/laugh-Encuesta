@@ -12,7 +12,7 @@
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { SCALE_LABELS, SELF_SECTIONS, SELF_OPEN, JEFE_ITEMS, JEFE_OPEN, PEER_ITEMS, PEER_OPEN, esc } from './survey-data.js';
+import { SCALE_LABELS, SELF_SECTIONS, SELF_OPEN, JEFE_ITEMS, JEFE_OPEN, PEER_ITEMS, PEER_OPEN, DOWN_SECTIONS, DOWN_OPEN, esc } from './survey-data.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const app = document.getElementById('app');
@@ -32,16 +32,17 @@ async function loadRoster(){
 async function loadResp(employeeId){
   const {data, error} = await supabase.from('responses').select('*').eq('employee_id', employeeId).maybeSingle();
   if(error) throw error;
-  if(!data) return {self:{scores:{},texts:{},done:false}, jefe:{scores:{},texts:{},done:false}, peers:{}};
+  if(!data) return {self:{scores:{},texts:{},done:false}, jefe:{scores:{},texts:{},done:false}, peers:{}, reports:{}};
   return {
     self: data.self || {scores:{},texts:{},done:false},
     jefe: data.jefe || {scores:{},texts:{},done:false},
     peers: data.peers || {},
+    reports: data.reports || {},
   };
 }
 async function saveResp(employeeId, resp){
   const {error} = await supabase.from('responses').upsert({
-    employee_id: employeeId, self: resp.self, jefe: resp.jefe, peers: resp.peers, updated_at: new Date().toISOString(),
+    employee_id: employeeId, self: resp.self, jefe: resp.jefe, peers: resp.peers, reports: resp.reports, updated_at: new Date().toISOString(),
   });
   if(error) console.error('save failed', error);
   return !error;
@@ -49,7 +50,7 @@ async function saveResp(employeeId, resp){
 
 /* ---------- State ---------- */
 let roster = {employees:[], teams:[]};
-let empState = { id:null, resp:null, step:'select', peerIndex:0 };
+let empState = { id:null, resp:null, step:'select', peerIndex:0, reportIndex:0 };
 
 function scaleRow(current, groupKey){
   let html = '<div class="scale-row" data-group="'+groupKey+'">';
@@ -63,6 +64,9 @@ function getJefe(emp){ return emp.jefeId ? roster.employees.find(e=>e.id===emp.j
 function getPeers(emp){
   const jefe = getJefe(emp);
   return roster.employees.filter(e => e.teamId && e.teamId===emp.teamId && e.id!==emp.id && e.id!==(jefe&&jefe.id));
+}
+function getReports(emp){
+  return roster.employees.filter(e => e.jefeId === emp.id);
 }
 
 async function boot(){
@@ -100,14 +104,16 @@ function render(){
   }
 
   const emp = roster.employees.find(e=>e.id===empState.id);
-  if(!emp){ empState = {id:null, resp:null, step:'select', peerIndex:0}; return render(); }
+  if(!emp){ empState = {id:null, resp:null, step:'select', peerIndex:0, reportIndex:0}; return render(); }
   const jefe = getJefe(emp);
   const peers = getPeers(emp);
-  const totalSteps = 1 + (jefe?1:0) + peers.length;
+  const reports = getReports(emp);
+  const totalSteps = 1 + (jefe?1:0) + peers.length + reports.length;
   let doneSteps = 0;
   if(empState.resp.self.done) doneSteps++;
   if(jefe && empState.resp.jefe.done) doneSteps++;
   peers.forEach(p=>{ if(empState.resp.peers[p.id] && empState.resp.peers[p.id].done) doneSteps++; });
+  reports.forEach(r=>{ if(empState.resp.reports[r.id] && empState.resp.reports[r.id].done) doneSteps++; });
 
   if(empState.step === 'done'){
     app.innerHTML = `
@@ -119,7 +125,7 @@ function render(){
         <button class="btn btn-ghost" id="backHomeBtn" style="margin-top:10px;">Volver al inicio</button>
       </div>
     `;
-    document.getElementById('backHomeBtn').addEventListener('click', ()=>{ empState={id:null,resp:null,step:'select',peerIndex:0}; render(); });
+    document.getElementById('backHomeBtn').addEventListener('click', ()=>{ empState={id:null,resp:null,step:'select',peerIndex:0,reportIndex:0}; render(); });
     return;
   }
 
@@ -218,13 +224,59 @@ function render(){
       <div class="btn-row">
         <button class="btn btn-ghost" id="backBtn">Atrás</button>
         <div class="spacer"></div>
-        <button class="btn btn-primary" id="nextBtn">${empState.peerIndex < peers.length-1 ? 'Siguiente compañero/a' : 'Enviar'}</button>
+        <button class="btn btn-primary" id="nextBtn">${empState.peerIndex < peers.length-1 ? 'Siguiente compañero/a' : (reports.length>0 ? 'Continuar' : 'Enviar')}</button>
       </div>
     `;
     wireScaleButtons();
     wireTextareas();
     document.getElementById('backBtn').addEventListener('click', peerBack);
     document.getElementById('nextBtn').addEventListener('click', submitPeer);
+    return;
+  }
+
+  if(empState.step === 'reports'){
+    const rep = reports[empState.reportIndex];
+    if(!rep){ empState.step='done'; return render(); }
+    const rr = empState.resp.reports[rep.id] || {scores:{},texts:{},done:false};
+    empState.resp.reports[rep.id] = rr;
+    const stepNum = (empState.resp.self.done?1:0) + (jefe && empState.resp.jefe.done?1:0) + peers.length + empState.reportIndex + 1;
+    app.innerHTML = `
+      <div class="step-label">Paso ${stepNum} de ${totalSteps} · Reporte directo ${empState.reportIndex+1} de ${reports.length}</div>
+      <div class="track"><div class="track-fill" style="width:${(doneSteps/totalSteps*100)}%"></div></div>
+      <h1>Evaluación a ${esc(rep.name)}</h1>
+      <div class="anon-banner">🔒 Esta sección es 100% anónima: se reporta agregada junto a otras evaluaciones. Nadie puede ver tu respuesta individual.</div>
+      <div class="scale-legend">
+        <div style="font-size:11px;font-weight:800;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Escala</div>
+        ${[1,2,3,4,5].map(n=>`<div class="row"><span class="num">${n}</span>${SCALE_LABELS[n]}</div>`).join('')}
+      </div>
+      ${DOWN_SECTIONS.map(sec => `
+        <div class="section-block">
+          <div class="section-bar"></div>
+          <h2>${sec.title}</h2>
+          <p class="subtitle">${sec.subtitle}</p>
+          ${sec.items.map(it => `
+            <div class="card">
+              <p class="q">${esc(it.text)}</p>
+              ${scaleRow(rr.scores[it.id], 'report:'+it.id)}
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}
+      ${DOWN_OPEN.map(o => `
+        <label class="field-label">${esc(o.label)}</label>
+        <textarea data-scope="report" data-id="${o.id}" placeholder="Opcional">${esc(rr.texts[o.id]||'')}</textarea>
+      `).join('')}
+      <div id="reportWarn" class="warn" style="display:none;">Respondé todas las preguntas con escala para continuar.</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="backBtn">Atrás</button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" id="nextBtn">${empState.reportIndex < reports.length-1 ? 'Siguiente reporte' : 'Enviar'}</button>
+      </div>
+    `;
+    wireScaleButtons();
+    wireTextareas();
+    document.getElementById('backBtn').addEventListener('click', reportBack);
+    document.getElementById('nextBtn').addEventListener('click', submitReport);
     return;
   }
 }
@@ -252,6 +304,11 @@ function onScaleClick(groupKey, value){
     const peer = peers[empState.peerIndex];
     empState.resp.peers[peer.id].scores[id] = value;
   }
+  else if(scope==='report'){
+    const reports = getReports(emp);
+    const rep = reports[empState.reportIndex];
+    empState.resp.reports[rep.id].scores[id] = value;
+  }
   render();
 }
 function onTextInput(scope, id, value){
@@ -262,6 +319,11 @@ function onTextInput(scope, id, value){
     const peers = getPeers(emp);
     const peer = peers[empState.peerIndex];
     empState.resp.peers[peer.id].texts[id]=value;
+  }
+  else if(scope==='report'){
+    const reports = getReports(emp);
+    const rep = reports[empState.reportIndex];
+    empState.resp.reports[rep.id].texts[id]=value;
   }
 }
 
@@ -274,12 +336,17 @@ async function startAsEmployee(){
   const emp = roster.employees.find(e=>e.id===id);
   const jefe = getJefe(emp);
   const peers = getPeers(emp);
+  const reports = getReports(emp);
   if(!empState.resp.self.done){ empState.step='self'; }
   else if(jefe && !empState.resp.jefe.done){ empState.step='jefe'; }
   else {
     let idx = peers.findIndex(p => !(empState.resp.peers[p.id] && empState.resp.peers[p.id].done));
-    if(idx === -1){ empState.step='done'; }
-    else { empState.step='peer'; empState.peerIndex=idx; }
+    if(idx !== -1){ empState.step='peer'; empState.peerIndex=idx; }
+    else {
+      let ridx = reports.findIndex(r => !(empState.resp.reports[r.id] && empState.resp.reports[r.id].done));
+      if(ridx === -1){ empState.step='done'; }
+      else { empState.step='reports'; empState.reportIndex=ridx; }
+    }
   }
   render();
 }
@@ -320,7 +387,11 @@ async function submitPeer(){
   pr.done = true;
   await saveResp(empState.id, empState.resp);
   if(empState.peerIndex < peers.length-1){ empState.peerIndex++; }
-  else{ empState.step='done'; }
+  else{
+    const reports = getReports(emp);
+    if(reports.length>0){ empState.step='reports'; empState.reportIndex=0; }
+    else{ empState.step='done'; }
+  }
   render();
 }
 
@@ -329,6 +400,31 @@ function peerBack(){
   else{
     const emp = roster.employees.find(e=>e.id===empState.id);
     empState.step = emp.jefeId ? 'jefe' : 'self';
+  }
+  render();
+}
+
+async function submitReport(){
+  const emp = roster.employees.find(e=>e.id===empState.id);
+  const reports = getReports(emp);
+  const rep = reports[empState.reportIndex];
+  const rr = empState.resp.reports[rep.id];
+  const allFilled = DOWN_SECTIONS.every(sec => sec.items.every(it => rr.scores[it.id]));
+  if(!allFilled){ document.getElementById('reportWarn').style.display='block'; return; }
+  rr.done = true;
+  await saveResp(empState.id, empState.resp);
+  if(empState.reportIndex < reports.length-1){ empState.reportIndex++; }
+  else{ empState.step='done'; }
+  render();
+}
+
+function reportBack(){
+  if(empState.reportIndex>0){ empState.reportIndex--; }
+  else{
+    const emp = roster.employees.find(e=>e.id===empState.id);
+    const peers = getPeers(emp);
+    if(peers.length>0){ empState.step='peer'; empState.peerIndex=peers.length-1; }
+    else{ empState.step = emp.jefeId ? 'jefe' : 'self'; }
   }
   render();
 }
