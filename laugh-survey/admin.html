@@ -12,7 +12,7 @@
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_CODE } from './config.js';
-import { SELF_SECTIONS, JEFE_ITEMS, JEFE_OPEN, PEER_ITEMS, PEER_OPEN, esc, avg } from './survey-data.js';
+import { SELF_SECTIONS, JEFE_ITEMS, JEFE_OPEN, PEER_ITEMS, PEER_OPEN, DOWN_SECTIONS, DOWN_OPEN, esc, avg } from './survey-data.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const app = document.getElementById('app');
@@ -93,8 +93,8 @@ async function loadRoster(){
 async function loadResp(employeeId){
   const {data, error} = await supabase.from('responses').select('*').eq('employee_id', employeeId).maybeSingle();
   if(error) throw error;
-  if(!data) return {self:{scores:{},texts:{},done:false}, jefe:{scores:{},texts:{},done:false}, peers:{}};
-  return { self: data.self || {scores:{},texts:{},done:false}, jefe: data.jefe || {scores:{},texts:{},done:false}, peers: data.peers || {} };
+  if(!data) return {self:{scores:{},texts:{},done:false}, jefe:{scores:{},texts:{},done:false}, peers:{}, reports:{}};
+  return { self: data.self || {scores:{},texts:{},done:false}, jefe: data.jefe || {scores:{},texts:{},done:false}, peers: data.peers || {}, reports: data.reports || {} };
 }
 
 function render(){
@@ -269,6 +269,12 @@ async function renderResultadosTab(){
       }
     });
 
+    const jefeObj = emp.jefeId ? emps.find(e=>e.id===emp.jefeId) : null;
+    const downResp = jefeObj ? (allResp[jefeObj.id].reports && allResp[jefeObj.id].reports[emp.id]) : null;
+    const downDone = downResp && downResp.done;
+    const downAverages = downDone ? DOWN_SECTIONS.map(sec => ({ title: sec.title.replace(/^\d+\s·\s/,''), val: avg(sec.items.map(it => downResp.scores[it.id]).filter(v=>v!=null)) })) : [];
+    const downComments = downDone ? DOWN_OPEN.filter(o=>downResp.texts[o.id]).map(o=>`${o.label}: ${downResp.texts[o.id]}`) : [];
+
     const barRow = (label, val) => `
       <div class="avg-bar-row">
         <div class="lbl">${esc(label)}</div>
@@ -288,6 +294,13 @@ async function renderResultadosTab(){
           <div class="detail-sec">
             <h4>Autoevaluación ${selfDone ? '' : '(sin completar)'}</h4>
             ${secAverages.map(s => barRow(s.title, s.val)).join('')}
+          </div>
+          <div class="detail-sec">
+            <h4>Evaluación descendente de su jefe (anónima)</h4>
+            ${!jefeObj ? '<p style="color:var(--ink-muted);font-size:13px;">No tiene jefe directo configurado.</p>' :
+              !downDone ? '<p class="comment-empty">Todavía no se completó esta evaluación.</p>' :
+              downAverages.map(s => barRow(s.title, s.val)).join('')}
+            ${downComments.length>0 ? `<div style="margin-top:10px;">${downComments.map(c=>`<div class="comment">${esc(c)}</div>`).join('')}</div>` : ''}
           </div>
           <div class="detail-sec">
             <h4>Evaluación recibida como jefe directo (${jefeRespondents} de ${reports.length} reportes)</h4>
