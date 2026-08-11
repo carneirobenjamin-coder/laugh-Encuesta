@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laugh · Admin — Calibración de resultados</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app"><div class="loading-msg">Cargando…</div></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_CODE } from './config.js';
+import { SELF_SECTIONS, JEFE_ITEMS, JEFE_OPEN, PEER_ITEMS, PEER_OPEN, esc, avg } from './survey-data.js';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const app = document.getElementById('app');
+
+let unlocked = false;
+let tab = 'equipo';
+let roster = {employees:[], teams:[]};
+
+const SEED_TEAMS = ['Dirección','Heads','Comercial','Arte & Audiovisual','Creativa','PM / Producers','Passion Teams','Admin & Finanzas'];
+const SEED_EMPLOYEES = [
+  {name:'Ignacio Bernardo', team:'Dirección', jefe:null},
+  {name:'Ignacio Castro Arce', team:'Dirección', jefe:null},
+  {name:'Julian Carneiro', team:'Dirección', jefe:null},
+  {name:'Guada Castro', team:'Heads', jefe:'Jochi Urdampilleta'},
+  {name:'Gonzalo Nardo', team:'Heads', jefe:'Jochi Urdampilleta'},
+  {name:'Jochi Urdampilleta', team:'Heads', jefe:'Ignacio Bernardo'},
+  {name:'Sofia Lanus', team:'Heads', jefe:'Ignacio Castro Arce'},
+  {name:'Tomas Mastropietro', team:'Heads', jefe:'Jochi Urdampilleta'},
+  {name:'Agustin Guemes', team:'Comercial', jefe:'Ignacio Bernardo'},
+  {name:'Alex Manby', team:'Comercial', jefe:null},
+  {name:'Dimas Gaviña', team:'Comercial', jefe:'Agustin Guemes'},
+  {name:'Ignacio Mackintosh', team:'Comercial', jefe:'Agustin Guemes'},
+  {name:'Albertina Diaz', team:'Arte & Audiovisual', jefe:'Guada Castro'},
+  {name:'Catalina Bruzzi', team:'Arte & Audiovisual', jefe:'Guada Castro'},
+  {name:'Franco Capellini', team:'Arte & Audiovisual', jefe:'Guada Castro'},
+  {name:'Guadalupe Leguizamon', team:'Arte & Audiovisual', jefe:'Guada Castro'},
+  {name:'Ivan Villarreal', team:'Arte & Audiovisual', jefe:'Guada Castro'},
+  {name:'Ines Bullrich', team:'Creativa', jefe:'Tomas Mastropietro'},
+  {name:'Juan Landau', team:'Creativa', jefe:'Tomas Mastropietro'},
+  {name:'Lucas Gentileschi', team:'Creativa', jefe:'Tomas Mastropietro'},
+  {name:'Candelaria Ize', team:'PM / Producers', jefe:'Gonzalo Nardo'},
+  {name:'Martina Iriarte', team:'PM / Producers', jefe:'Gonzalo Nardo'},
+  {name:'Tomas Pereyra', team:'PM / Producers', jefe:'Gonzalo Nardo'},
+  {name:'Bautista Ponzano', team:'Passion Teams', jefe:'Sofia Lanus'},
+  {name:'Clemente Chadwick', team:'Passion Teams', jefe:'Sofia Lanus'},
+  {name:'Miguel de Lucio', team:'Passion Teams', jefe:'Sofia Lanus'},
+  {name:'Richard Duque', team:'Passion Teams', jefe:'Sofia Lanus'},
+  {name:'Javier García Fernández', team:'Admin & Finanzas', jefe:null},
+  {name:'Tomas Colombres', team:'Admin & Finanzas', jefe:'Javier García Fernández'},
+  {name:'Benjamin Carneiro', team:'Admin & Finanzas', jefe:'Tomas Colombres'},
+  {name:'Juan Cruz Muñoz', team:'Admin & Finanzas', jefe:'Javier García Fernández'},
+];
+
+async function ensureSeeded(){
+  const { count } = await supabase.from('employees').select('*', {count:'exact', head:true});
+  if(count && count > 0) return;
+
+  const teamIdByName = {};
+  for(const name of SEED_TEAMS){
+    const {data, error} = await supabase.from('teams').insert({name}).select().single();
+    if(error){ console.error('seed team failed', error); return; }
+    teamIdByName[name] = data.id;
+  }
+  const empIdByName = {};
+  for(const e of SEED_EMPLOYEES){
+    const {data, error} = await supabase.from('employees').insert({name: e.name, team_id: teamIdByName[e.team]}).select().single();
+    if(error){ console.error('seed employee failed', error); return; }
+    empIdByName[e.name] = data.id;
+  }
+  for(const e of SEED_EMPLOYEES){
+    if(e.jefe){
+      await supabase.from('employees').update({jefe_id: empIdByName[e.jefe]}).eq('id', empIdByName[e.name]);
+    }
+  }
+}
+
+async function loadRoster(){
+  const [{data: teams, error: e1}, {data: employees, error: e2}] = await Promise.all([
+    supabase.from('teams').select('*').order('name'),
+    supabase.from('employees').select('*').order('name'),
+  ]);
+  if(e1 || e2) throw (e1 || e2);
+  return {
+    teams: teams || [],
+    employees: (employees||[]).map(e => ({id:e.id, name:e.name, teamId:e.team_id, jefeId:e.jefe_id})),
+  };
+}
+async function loadResp(employeeId){
+  const {data, error} = await supabase.from('responses').select('*').eq('employee_id', employeeId).maybeSingle();
+  if(error) throw error;
+  if(!data) return {self:{scores:{},texts:{},done:false}, jefe:{scores:{},texts:{},done:false}, peers:{}};
+  return { self: data.self || {scores:{},texts:{},done:false}, jefe: data.jefe || {scores:{},texts:{},done:false}, peers: data.peers || {} };
+}
+
+function render(){
+  if(!unlocked){
+    app.innerHTML = `
+      <div class="passgate">
+        <div class="eyebrow"><span class="dot"></span>LAUGH · Admin</div>
+        <h1>Acceso administrador</h1>
+        <p class="subtitle">Ingresá el código para ver la configuración y los resultados.</p>
+        <input type="password" id="passInput" placeholder="Código de acceso" />
+        <div id="passWarn" class="warn" style="display:none;">Código incorrecto.</div>
+        <button class="btn btn-primary" id="enterBtn" style="width:100%;">Entrar</button>
+        <p style="margin-top:20px;"><a href="./index.html" style="color:var(--ink-muted);font-size:13px;">← Ir a la encuesta de empleados</a></p>
+      </div>
+    `;
+    document.getElementById('enterBtn').addEventListener('click', ()=>{
+      const v = document.getElementById('passInput').value;
+      if(v === ADMIN_CODE){ unlocked = true; boot(); }
+      else document.getElementById('passWarn').style.display='block';
+    });
+    document.getElementById('passInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') document.getElementById('enterBtn').click(); });
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="eyebrow"><span class="dot"></span>LAUGH · Panel admin</div>
+    <h1>Calibración de resultados</h1>
+    <div class="tabs">
+      <div class="tab ${tab==='equipo'?'active':''}" id="tabEquipo">Configurar equipo</div>
+      <div class="tab ${tab==='resultados'?'active':''}" id="tabResultados">Resultados</div>
+    </div>
+    <div id="adminBody"><div class="loading-msg">Cargando…</div></div>
+    <footer class="admin-link"><a href="./index.html">Ir a la encuesta de empleados</a></footer>
+  `;
+  document.getElementById('tabEquipo').addEventListener('click', ()=>{ tab='equipo'; render(); });
+  document.getElementById('tabResultados').addEventListener('click', ()=>{ tab='resultados'; render(); });
+  if(tab==='equipo') renderEquipoTab();
+  else renderResultadosTab();
+}
+
+function renderEquipoTab(){
+  const teamName = id => (roster.teams.find(t=>t.id===id)||{}).name || '—';
+  document.getElementById('adminBody').innerHTML = `
+    <div class="admin-card">
+      <h2 style="font-size:16px;margin-bottom:12px;">Equipos</h2>
+      <div class="row-flex">
+        <input id="teamNameInput" placeholder="Nombre del equipo (ej: Contenido)" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;" />
+        <button class="btn btn-primary" id="addTeamBtn" style="flex:0 0 auto;padding:10px 16px;">Agregar</button>
+      </div>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+        ${roster.teams.map(t=>`<span class="tag" data-team="${t.id}">${esc(t.name)} <a class="del-team" data-id="${t.id}" style="cursor:pointer;color:var(--danger);">✕</a></span>`).join('') || '<span style="color:var(--ink-muted);font-size:13px;">Sin equipos todavía.</span>'}
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h2 style="font-size:16px;margin-bottom:12px;">Agregar empleado</h2>
+      <div class="row-flex">
+        <input id="empNameInput" placeholder="Nombre y apellido" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;" />
+        <select id="empTeamSelect">
+          <option value="">Sin equipo</option>
+          ${roster.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}
+        </select>
+        <select id="empJefeSelect">
+          <option value="">Sin jefe directo</option>
+          ${roster.employees.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}
+        </select>
+        <button class="btn btn-primary" id="addEmpBtn" style="flex:0 0 auto;padding:10px 16px;">Agregar</button>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h2 style="font-size:16px;margin-bottom:12px;">Empleados (${roster.employees.length})</h2>
+      <table>
+        <thead><tr><th>Nombre</th><th>Equipo</th><th>Jefe directo</th><th></th></tr></thead>
+        <tbody>
+          ${roster.employees.map(e=>`
+            <tr>
+              <td>${esc(e.name)}</td>
+              <td>${esc(teamName(e.teamId))}</td>
+              <td>${esc((roster.employees.find(j=>j.id===e.jefeId)||{}).name || '—')}</td>
+              <td><button class="del-btn del-emp" data-id="${e.id}">Eliminar</button></td>
+            </tr>
+          `).join('') || `<tr><td colspan="4" style="color:var(--ink-muted);">Todavía no hay empleados cargados.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('addTeamBtn').addEventListener('click', addTeam);
+  document.getElementById('addEmpBtn').addEventListener('click', addEmp);
+  document.querySelectorAll('.del-team').forEach(a=> a.addEventListener('click', ()=>delTeam(a.dataset.id)));
+  document.querySelectorAll('.del-emp').forEach(b=> b.addEventListener('click', ()=>delEmp(b.dataset.id)));
+}
+
+async function addTeam(){
+  const input = document.getElementById('teamNameInput');
+  const v = input.value.trim();
+  if(!v) return;
+  const {error} = await supabase.from('teams').insert({name: v});
+  if(error){ alert('No se pudo agregar el equipo: '+error.message); return; }
+  roster = await loadRoster();
+  renderEquipoTab();
+}
+async function delTeam(id){
+  await supabase.from('employees').update({team_id:null}).eq('team_id', id);
+  await supabase.from('teams').delete().eq('id', id);
+  roster = await loadRoster();
+  renderEquipoTab();
+}
+async function addEmp(){
+  const name = document.getElementById('empNameInput').value.trim();
+  const teamId = document.getElementById('empTeamSelect').value || null;
+  const jefeId = document.getElementById('empJefeSelect').value || null;
+  if(!name) return;
+  const {error} = await supabase.from('employees').insert({name, team_id: teamId, jefe_id: jefeId});
+  if(error){ alert('No se pudo agregar el empleado: '+error.message); return; }
+  roster = await loadRoster();
+  renderEquipoTab();
+}
+async function delEmp(id){
+  if(!confirm('¿Eliminar a este empleado de la configuración? (No borra respuestas ya enviadas)')) return;
+  await supabase.from('employees').update({jefe_id:null}).eq('jefe_id', id);
+  await supabase.from('employees').delete().eq('id', id);
+  roster = await loadRoster();
+  renderEquipoTab();
+}
+
+async function renderResultadosTab(){
+  const emps = roster.employees;
+  const allResp = {};
+  await Promise.all(emps.map(async e => { allResp[e.id] = await loadResp(e.id); }));
+
+  const selfDoneCount = emps.filter(e=>allResp[e.id].self.done).length;
+  const jefeDoneCount = emps.filter(e=>e.jefeId && allResp[e.id].jefe.done).length;
+  const jefeNeeded = emps.filter(e=>e.jefeId).length;
+
+  let html = `
+    <div class="stat-grid">
+      <div class="stat"><div class="n">${emps.length}</div><div class="l">Empleados cargados</div></div>
+      <div class="stat"><div class="n">${selfDoneCount}/${emps.length}</div><div class="l">Autoevaluaciones</div></div>
+      <div class="stat"><div class="n">${jefeDoneCount}/${jefeNeeded}</div><div class="l">Evaluaciones a jefe</div></div>
+    </div>
+  `;
+
+  for(const emp of emps.slice().sort((a,b)=>a.name.localeCompare(b.name))){
+    const r = allResp[emp.id];
+    const selfDone = r.self.done;
+    const secAverages = SELF_SECTIONS.map(sec => ({ title: sec.title.replace(/^\d+\s·\s/,''), val: avg(sec.items.map(it => r.self.scores[it.id]).filter(v=>v!=null)) }));
+
+    const reports = emps.filter(e => e.jefeId === emp.id);
+    const jefeScoresAgg = {}; JEFE_ITEMS.forEach(it => jefeScoresAgg[it.id] = []);
+    const jefeComments = [];
+    reports.forEach(rep => {
+      const rr = allResp[rep.id];
+      if(rr.jefe.done){
+        JEFE_ITEMS.forEach(it => { if(rr.jefe.scores[it.id]!=null) jefeScoresAgg[it.id].push(rr.jefe.scores[it.id]); });
+        JEFE_OPEN.forEach(o => { if(rr.jefe.texts[o.id]) jefeComments.push(rr.jefe.texts[o.id]); });
+      }
+    });
+    const jefeRespondents = reports.filter(rep => allResp[rep.id].jefe.done).length;
+
+    const peerScoresAgg = {}; PEER_ITEMS.forEach(it => peerScoresAgg[it.id] = []);
+    const peerComments = [];
+    let peerRespondents = 0;
+    emps.forEach(other => {
+      if(other.id===emp.id) return;
+      const rr = allResp[other.id];
+      const pr = rr.peers && rr.peers[emp.id];
+      if(pr && pr.done){
+        peerRespondents++;
+        PEER_ITEMS.forEach(it => { if(pr.scores[it.id]!=null) peerScoresAgg[it.id].push(pr.scores[it.id]); });
+        PEER_OPEN.forEach(o => { if(pr.texts[o.id]) peerComments.push(pr.texts[o.id]); });
+      }
+    });
+
+    const barRow = (label, val) => `
+      <div class="avg-bar-row">
+        <div class="lbl">${esc(label)}</div>
+        <div class="avg-bar-track"><div class="avg-bar-fill" style="width:${val? (val/5*100):0}%"></div></div>
+        <div class="avg-bar-num">${val? val.toFixed(1) : '—'}</div>
+      </div>`;
+
+    html += `
+      <details class="emp-detail">
+        <summary>
+          <span>${esc(emp.name)}</span>
+          <span class="summary-badges">
+            <span class="badge ${selfDone?'ok':'pending'}">${selfDone?'Autoeval OK':'Autoeval pendiente'}</span>
+          </span>
+        </summary>
+        <div class="detail-body">
+          <div class="detail-sec">
+            <h4>Autoevaluación ${selfDone ? '' : '(sin completar)'}</h4>
+            ${secAverages.map(s => barRow(s.title, s.val)).join('')}
+          </div>
+          <div class="detail-sec">
+            <h4>Evaluación recibida como jefe directo (${jefeRespondents} de ${reports.length} reportes)</h4>
+            ${reports.length===0 ? '<p style="color:var(--ink-muted);font-size:13px;">No tiene reportes directos configurados.</p>' :
+              JEFE_ITEMS.map(it => barRow(it.text, avg(jefeScoresAgg[it.id]))).join('')}
+            ${jefeComments.length>0 ? `<div style="margin-top:10px;">${jefeComments.map(c=>`<div class="comment">${esc(c)}</div>`).join('')}</div>` : ''}
+          </div>
+          <div class="detail-sec">
+            <h4>Evaluación recibida de pares (${peerRespondents} respuestas)</h4>
+            ${peerRespondents===0 ? '<p class="comment-empty">Sin evaluaciones de compañeros todavía.</p>' :
+              PEER_ITEMS.map(it => barRow(it.text, avg(peerScoresAgg[it.id]))).join('')}
+            ${peerComments.length>0 ? `<div style="margin-top:10px;">${peerComments.map(c=>`<div class="comment">${esc(c)}</div>`).join('')}</div>` : ''}
+          </div>
+        </div>
+      </details>
+    `;
+  }
+  document.getElementById('adminBody').innerHTML = html;
+}
+
+async function boot(){
+  try{ await ensureSeeded(); roster = await loadRoster(); }
+  catch(err){
+    app.innerHTML = `<div style="max-width:520px;margin:60px auto;padding:0 20px;"><div class="err-box">No se pudo conectar con la base de datos. Revisá config.js.<br><br><code>${esc(String(err.message||err))}</code></div></div>`;
+    return;
+  }
+  render();
+}
+render();
+</script>
+</body>
+</html>
