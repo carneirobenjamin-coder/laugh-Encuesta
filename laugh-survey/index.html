@@ -353,13 +353,12 @@ function viewTasks(){
  const rk=ROLE_OF[me.name]||'resto', socio=SOCIOS.includes(me.name), mine=votesOf(me.name), sc=SCHEME[me.name];
  const nD=Object.values(myItems).filter(r=>r.fmt==='D'&&r.evaluador===me.key).length;
  const t = (id,l,h,p,fmt,tg,cl)=>{const ok=sent(id);return `<div class="card task ${ok?'locked':''}" data-fmt="${fmt}" data-tg="${tg||''}" data-cl="${esc(cl||'')}" data-lock="${ok?1:''}"><span class="ltr">${l}</span><div class="sp"><h3>${esc(h)}</h3><p>${esc(ok?'Ya lo enviaste. No se puede volver a completar.':p)}</p></div>${ok?'<span class="pill ok">Enviado</span>':'<span class="pill">Pendiente</span>'}</div>`};
- const TXT={A:['A','Evaluar a ','Evaluación completa: nivel por aspecto, ejemplos y cierre'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo. Cuenta solo si votan al menos dos del equipo'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
+ const TXT={A:['A','Evaluar a ','Evaluación completa: nivel por aspecto, ejemplos y cierre'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo: tu líder no ve quién votó'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
  const order={A:0,C2:1,C1:2,C3:3};
  const pend=mine.filter(v=>!sent(v.fmt+'__'+me.key+'__'+byName(v.target).key)).length+(socio||sent('B__'+me.key+'__'+me.key)?0:1);
  app.innerHTML = `<div class="row"><h1 class="title sp">Hola, ${esc(me.name.split(' ')[0])}</h1><button class="btn gho" id="chg">Salir</button></div>
  <p class="sub">${esc(me.puesto)} · ${esc(me.team)}${socio?'':' · Preguntas de: '+esc(ROLES[rk].t)} · ${pend?pend+' pendiente'+(pend>1?'s':''):'Completaste todo ✓'}</p>
 
- ${sc?`<div class="card"><p class="q" style="margin-bottom:10px">Cómo se arma tu resultado</p><div class="map">${sc.map(c=>`<div><span>${esc(c.l)} · ${c.w}%</span>${esc(c.v.join(', '))}</div>`).join('')}</div></div>`:''}
  ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Tus aspectos, en primera persona, más qué necesitás de Laugh','B',me.key)}
  ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byName(v.target),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.fmt==='C3'?'Voto '+v.comp.l+': ':x[1])+tg.name,x[2],v.fmt,tg.key,v.comp.l)}).join('')}
  ${t('D-any','D','Input transversal (opcional, sin puntaje)','Para cualquier persona de otra área con la que trabajaste'+(nD?' · ya enviaste '+nD:''),'D','')}`;
@@ -410,7 +409,7 @@ function viewC(){
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
  <h1 class="title" style="margin-top:16px">${fmt==='C3'?'Voto '+esc(form.cl||'transversal'):esc(def.t)}${form.target&&fmt!=='D'?': '+esc(form.target.name):''}</h1>
  <p class="sub">${fmt==='D'?'No elegís niveles: tus respuestas son evidencia para su líder.':'Elegí un nivel en cada pregunta. Tu voto es el promedio de esos niveles.'}${fmt==='C3'&&VOTA_TRANSV[g]?' Desde '+esc(g)+' votás por '+esc(VOTA_TRANSV[g])+'.':''}</p>
- ${fmt==='C2'?'<div class="note">🔒 Voto anónimo: tu líder no ve quién votó, y el voto del equipo cuenta solo si votan al menos dos integrantes.</div>':''}
+ ${fmt==='C2'?'<div class="note">🔒 Voto anónimo: tu líder no ve quién votó.</div>':''}
  ${fmt==='D'?`<div class="card"><p class="q">¿Sobre quién querés dar input?</p><select id="dt"><option value="">Elegí una persona…</option>${others.map(p=>{const dn=sent('D__'+me.key+'__'+p.key);return `<option value="${p.key}" ${dn?'disabled':''} ${form.target&&form.target.key===p.key?'selected':''}>${esc(p.name)} · ${esc(p.team)}${dn?' (ya votado)':''}</option>`}).join('')}</select></div>`:''}
  ${def.items.map(qBlock).join('')}
  ${def.ex?`<div class="card"><p class="q">Ejemplo (opcional): una situación concreta que respalde tu voto.</p><textarea data-ci="ej">${esc(form.data.ci.ej)}</textarea></div>`:''}
