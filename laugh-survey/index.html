@@ -3,433 +3,596 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Laugh · Encuesta de desempeño</title>
-<link rel="stylesheet" href="./styles.css">
+<title>Laugh · Evaluación 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: interna, directa, de agencia; IDEA: la planilla de calibración hecha formulario
+   PICTURE: la escala de 5 niveles como regla dorada que se pinta; COLOUR: crema, tinta, oro Laugh
+   TYPE: Archivo para títulos, Inter para texto; LAYOUT: una columna de formulario, admin ancho */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAF7F0,#14130F);--sf:light-dark(#FFFFFF,#1D1B16);--sf2:light-dark(#F3EEE1,#25221B);
+--ink:light-dark(#1B1A16,#F3EEE1);--mut:light-dark(#6F6857,#A69E89);--ln:light-dark(#E5DECC,#36322A);
+--acc:#E3A61F;--accd:light-dark(#A87508,#F0C04F);--ok:light-dark(#3F7354,#7CC69A);--okbg:light-dark(#E6F0EA,#1C2B22);
+--bad:light-dark(#B04A37,#E98B77);--badbg:light-dark(#F7E5E0,#33201B);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<div id="app"><div class="loading-msg">Cargando…</div></div>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:14px;padding:12px max(4vw,16px)}
+.logo{font:900 20px Archivo,sans-serif;letter-spacing:.02em}
+.logo b{color:var(--acc)}
+.top nav{margin-left:auto;display:flex;gap:6px}
+.top a{color:inherit;text-decoration:none;padding:9px 14px;border-radius:99px;font-weight:600;font-size:14px;opacity:.7}
+.top a.on{background:var(--acc);color:#1B1A16;opacity:1}
+.demo{background:var(--sf2);border-bottom:1px solid var(--ln);font-size:13px;color:var(--mut);padding:8px max(4vw,16px)}
+</style>
+<header class="top"><span class="logo">LAUGH<b>.</b></span><span style="opacity:.7;font-size:14px">Evaluación 2026</span>
+<nav><a href="./" id="navE">Encuesta</a><a href="#admin" id="navA" style="display:none">Admin</a></nav></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:28px 18px 90px}
+main.wide{max-width:1180px}
+.title{font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:900;text-wrap:balance;margin-bottom:8px}
+.sub{color:var(--mut);margin:0 0 22px;max-width:62ch}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:700;cursor:pointer;min-height:44px}
+.pri{background:var(--ink);color:var(--bg)}.pri:disabled{opacity:.35;cursor:not-allowed}
+.gho{background:transparent;border:1px solid var(--ln);color:var(--mut)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+select,input[type=text],input[type=number],textarea{width:100%;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;background:var(--sf);font-size:16px}
+textarea{min-height:64px;resize:vertical}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sf2);color:var(--mut);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.acc{background:var(--acc);color:#1B1A16}
+.task{display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .15s}
+.task:hover{border-color:var(--acc)}
+.task.locked{cursor:default;opacity:.75}.task.locked:hover{border-color:var(--ln)}
+.task h3{font-size:17px}.task p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.ltr{width:42px;height:42px;border-radius:10px;background:var(--ink);color:var(--acc);display:grid;place-items:center;font:900 18px Archivo;flex:none}
+.warn{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px}
+.note{background:var(--sf2);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut);margin-bottom:16px}
+</style>
+<main id="app"><p class="sub">Cargando…</p></main>
+
+<style>
+.asp{margin:34px 0 10px}
+.asp h2{font-size:24px;font-weight:800}
+.asp p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.q{font-weight:600;margin:0 0 8px;line-height:1.4}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+.lvl{background:var(--ink);color:var(--bg);border-radius:var(--r);padding:16px;margin:4px 0 12px}
+.lvl .lab{font-size:13px;opacity:.75;margin-bottom:10px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:10px;padding:10px 4px;min-height:52px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.15;transition:background .15s}
+.scale button i{display:block;height:4px;border-radius:2px;margin:0 auto 7px;width:40%;background:rgba(255,255,255,.2)}
+.scale button.fill i{background:var(--acc)}
+.scale button.sel{background:var(--acc);color:#1B1A16;border-color:var(--acc)}
+.scale button.sel i{background:#1B1A16}
+.ex{margin-top:12px;display:grid;gap:8px}
+.ex label{font-size:13px;opacity:.8}
+.ex textarea{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:inherit;min-height:56px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{border:1px solid var(--ln);background:var(--sf);border-radius:99px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.opts button.sel{background:var(--acc);border-color:var(--acc);color:#1B1A16}
+@media(max-width:560px){.scale{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.scale button{font-size:11px;padding:8px 2px}}
+</style>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font:900 clamp(26px,4vw,34px) Archivo;line-height:1.1}
+.stat span{color:var(--mut);font-size:13px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.cfg label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--sf);border-radius:var(--r);overflow:hidden}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:10px 12px;background:var(--sf2);white-space:nowrap}
+td{padding:11px 12px;border-top:1px solid var(--ln);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--sf2)}
+.bar{height:6px;border-radius:3px;background:var(--sf2);overflow:hidden;margin-top:5px;min-width:60px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.det{margin-top:18px}
+.cmp{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:0}
+.cmp div{padding:9px 10px;border-top:1px solid var(--ln);font-size:14px}
+.cmp .h{font-size:12px;color:var(--mut);border-top:0}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;font-size:14px}.map span{display:block;font-size:12px;color:var(--mut)}
+.quote{border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:8px 0;font-size:14px;white-space:pre-wrap}
+</style>
 
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { SCALE_LABELS, SELF_SECTIONS, SELF_OPEN, JEFE_ITEMS, JEFE_OPEN, PEER_ITEMS, PEER_OPEN, DOWN_SECTIONS, DOWN_OPEN, esc } from './survey-data.js';
+const SUPABASE_URL = "https://iydqfrjsaxrlycomrnhg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5MFOmYkJnNC8QPO__mO9xA_ewhOgeRF";
+{
+/* ---------- Escala ---------- */
+const LV = ['No logrado','En desarrollo','Sólido','Destacado','Referente'];
+const FREQ = ['Siempre','A veces','Pocas veces'];
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const app = document.getElementById('app');
+/* ---------- Plantel: Plan de calibración 2026-2027 ---------- */
+const P = [
+ ['Ninja','CEO','Dirección',[],['Juli','Alex','Javi García Fernández']],
+ ['Juli','CCO','Dirección',[],['Ninja','Alex','Javi García Fernández']],
+ ['Alex','CCS','Dirección',[],['Ninja','Juli','Javi García Fernández']],
+ ['Javi García Fernández','CFO','Dirección',[],['Ninja','Juli','Alex']],
+ ['Jochi Urdampilleta','Head of Studios','Studios',['Ninja','Juli','Alex'],['Agustín Güemes']],
+ ['Agustín Güemes','Head Comerciales','Comercial',['Ninja','Juli'],['Jochi Urdampilleta']],
+ ['Tomás','Head Creatividad','Creatividad',['Jochi Urdampilleta','Juli'],['Gonzalo Nardo','Wi']],
+ ['Ine','Creative Strategist','Creatividad',['Tomás'],['Luqui','Juan']],
+ ['Luqui','Creative Strategist','Creatividad',['Tomás'],['Juan']],
+ ['Juan','Researcher','Creatividad',['Tomás'],['Luqui']],
+ ['Gonzalo Nardo','Head PM','PM',['Jochi Urdampilleta'],['Tomás','Wi']],
+ ['Martina Iriarte','PM Global','PM',['Jochi Urdampilleta','Juli','Alex'],['Cande Ize','Tomás Pereyra','Victoria Arcasti']],
+ ['Cande Ize','PM México','PM',['Gonzalo Nardo'],['Tomás Pereyra','Victoria Arcasti']],
+ ['Tomás Pereyra','PM Coberturas','PM',['Gonzalo Nardo'],['Martina Iriarte','Cande Ize','Victoria Arcasti']],
+ ['Victoria Arcasti','PM','PM',['Gonzalo Nardo'],['Martina Iriarte','Cande Ize','Tomás Pereyra']],
+ ['Nacho Castro Arce','Head Passion Teams','Passion Teams',[],[]],
+ ['Sofía Lanús','PM Passion Teams','Passion Teams',[],[]],
+ ['Clemente Chadwick','Passion Teams','Passion Teams',[],[]],
+ ['Bautista Ponzano','Passion Teams','Passion Teams',[],[]],
+ ['Miguel de Lucio','Passion Teams','Passion Teams',[],[]],
+ ['Domingo','Passion Teams','Passion Teams',[],[]],
+ ['Wi','Head Arte, Diseño y AV','Arte y AV',['Jochi Urdampilleta','Juli'],['Tomás','Gonzalo Nardo']],
+ ['Cata','Diseño gráfico','Arte y AV',['Wi'],['Iván','Guada Leguizamón','Albertina','Kito']],
+ ['Iván','Diseño gráfico','Arte y AV',['Wi'],['Cata','Guada Leguizamón','Albertina','Kito']],
+ ['Guada Leguizamón','Diseño → Brand','Arte y AV',['Wi','Juli','Jochi Urdampilleta'],['Cata','Iván','Albertina','Kito']],
+ ['Albertina','Edición de video','Arte y AV',['Wi'],['Cata','Iván','Guada Leguizamón','Kito']],
+ ['Kito','Edición de video','Arte y AV',['Wi'],['Cata','Iván','Guada Leguizamón','Albertina']],
+ ['Julius','Comercial Global','Comercial',['Agustín Güemes'],['Facundo Daniele','Dimas Gavina','Ignacio Macintosh']],
+ ['Facundo Daniele','Comercial','Comercial',['Agustín Güemes'],['Dimas Gavina','Ignacio Macintosh','Nacho Castro Arce']],
+ ['Dimas Gavina','Comercial','Comercial',['Agustín Güemes'],['Facundo Daniele','Ignacio Macintosh','Nacho Castro Arce']],
+ ['Ignacio Macintosh','Comercial','Comercial',['Agustín Güemes'],['Facundo Daniele','Dimas Gavina','Nacho Castro Arce']],
+ ['Tomy Núñez','Finanzas','Finanzas',['Javi García Fernández'],[]],
+ ['Juan Cruz Muñoz','Finanzas','Finanzas',['Javi García Fernández'],['Tomy Núñez']],
+ ['Tomás Colombres','Compras','Compras',['Javi García Fernández'],[]],
+ ['Benjamín Carneiro','Compras','Compras',['Javi García Fernández','Tomás Colombres'],['Tomás Colombres']]
+].map(([name,puesto,team,jefes,pares])=>({name,puesto,team,jefes,pares,key:name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
 
-/* ---------- DB helpers ---------- */
-async function loadRoster(){
-  const [{data: teams, error: e1}, {data: employees, error: e2}] = await Promise.all([
-    supabase.from('teams').select('*').order('name'),
-    supabase.from('employees').select('*').order('name'),
-  ]);
-  if(e1 || e2) throw (e1 || e2);
-  return {
-    teams: teams || [],
-    employees: (employees||[]).map(e => ({id:e.id, name:e.name, teamId:e.team_id, jefeId:e.jefe_id})),
-  };
+/* rol de preguntas por persona; el resto usa los aspectos comunes hasta que estén sus preguntas */
+const ROLE_OF = {'Agustín Güemes':'com','Facundo Daniele':'com','Dimas Gavina':'com','Ignacio Macintosh':'com','Julius':'com',
+ 'Tomy Núñez':'fin','Juan Cruz Muñoz':'fin','Tomás Colombres':'comp','Benjamín Carneiro':'comp',
+ 'Sofía Lanús':'pt','Clemente Chadwick':'pt','Bautista Ponzano':'pt','Miguel de Lucio':'pt','Domingo':'pt','Nacho Castro Arce':'pt',
+ 'Tomás':'cs','Ine':'cs','Luqui':'cs','Juan':'est',
+ 'Gonzalo Nardo':'pm','Martina Iriarte':'pm','Cande Ize':'pm','Tomás Pereyra':'pm','Victoria Arcasti':'pm',
+ 'Wi':'dis','Cata':'dis','Iván':'dis','Guada Leguizamón':'guada','Albertina':'edi','Kito':'edi'};
+const FLAGS = {   // notas internas: solo se ven en el admin
+ 'Guada Leguizamón':'Fila “a confirmar” en el plan.',
+ 'Agustín Güemes':'Par (Juli) a confirmar.',
+ 'Tomás Colombres':'Equipo de una sola persona: por regla general, ese 10% pasa a sus líderes.',
+ 'Javi García Fernández':'Sin pares: por regla general su 10% pasa al líder.',
+ 'Nacho Castro Arce':'Sin fila en el plan: regla general con equipo a cargo. Sin pares y con equipo de una persona, ese peso pasa al líder.'};
+
+/* ---------- Tabla de pesos (Plan de calibración 2026–2027) ----------
+   k: lider (formato A) · pares (C1) · equipo (C2, sobre su líder) · trans (C3)
+   Si un voto no aplica o pares/equipo tienen menos de 2 votos, su peso pasa al líder. */
+const COM = ['Agustín Güemes','Facundo Daniele','Dimas Gavina','Ignacio Macintosh'];
+const FIN = ['Tomy Núñez','Juan Cruz Muñoz'];
+const TOTO = ['Tomás Colombres'];
+const PMS = ['Victoria Arcasti','Cande Ize','Tomás Pereyra','Martina Iriarte'];
+const CRE = ['Ine','Luqui','Juan'];
+const ART = ['Cata','Albertina','Kito','Iván'];
+const HEADS = ['Tomás','Wi','Gonzalo Nardo'];
+const COMS = ['Facundo Daniele','Dimas Gavina','Ignacio Macintosh'];
+const PTS = ['Clemente Chadwick','Bautista Ponzano','Domingo','Miguel de Lucio'];
+const FC = ['Tomy Núñez','Juan Cruz Muñoz','Tomás Colombres'];
+const not = (arr,n)=>arr.filter(x=>x!==n);
+const L=(w,v,l)=>({k:'lider',w,v,l:l||'Líder'}), Pa=(w,v)=>({k:'pares',w,v,l:'Pares'}), Eq=(w,v,m)=>({k:'equipo',w,v,l:'Equipo',m}), Tr=(w,v,l)=>({k:'trans',w,v,l});
+const SCHEME = {
+ 'Gonzalo Nardo':[L(50,['Jochi Urdampilleta']),Pa(10,['Tomás','Wi']),Eq(15,['Victoria Arcasti','Cande Ize','Tomás Pereyra']),Tr(15,COM,'Comercial'),Tr(10,TOTO,'Compras')],
+ 'Tomás':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Wi','Gonzalo Nardo']),Eq(15,CRE),Tr(25,COM,'Comercial')],
+ 'Wi':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Tomás','Gonzalo Nardo']),Eq(15,[...ART,'Guada Leguizamón']),Tr(25,COM,'Comercial')],
+ 'Martina Iriarte':[L(65,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,not(PMS,'Martina Iriarte')),Tr(15,['Alex'],'Comercial Global'),Tr(10,TOTO,'Compras')],
+ 'Jochi Urdampilleta':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomás','Gonzalo Nardo','Wi','Martina Iriarte']),Tr(15,['Agustín Güemes'],'Comercial'),Tr(10,TOTO,'Compras')],
+ 'Guada Leguizamón':[L(65,['Jochi Urdampilleta','Juli','Wi'],'Líder (compartida)'),Pa(10,['Gonzalo Nardo','Tomás']),Tr(25,TOTO,'Compras')],
+ 'Agustín Güemes':[L(50,['Ninja']),Pa(10,['Juli']),Eq(15,COMS),Tr(15,['Jochi Urdampilleta',...HEADS],'Studios'),Tr(10,FIN,'Finanzas')],
+ 'Julius':[L(80,['Alex']),Tr(20,['Martina Iriarte','Juli'],'Global')],
+ 'Javi García Fernández':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomy Núñez','Juan Cruz Muñoz','Tomás Colombres','Benjamín Carneiro']),Tr(25,['Jochi Urdampilleta','Agustín Güemes','Nacho Castro Arce'],'Transversal')],
+ 'Nacho Castro Arce':[L(60,['Ninja','Juli'],'Líder (compartida)'),Tr(25,COM,'Comercial')],
+ 'Tomás Colombres':[L(45,['Javi García Fernández'],'Líder · Javi'),L(25,['Ninja'],'Líder · Ninja'),Tr(20,['Gonzalo Nardo','Jochi Urdampilleta'],'Studios')],
+ 'Benjamín Carneiro':[L(50,['Tomás Colombres'],'Líder · Toto'),L(30,['Javi García Fernández'],'Líder · Javi'),Tr(20,['Jochi Urdampilleta'],'Studios')],
+ 'Sofía Lanús':[L(50,['Nacho Castro Arce']),Pa(20,['Juli','Alex','Ninja']),Eq(15,['Clemente Chadwick','Bautista Ponzano','Iván']),Tr(15,COM,'Comercial')]
+};
+['Victoria Arcasti','Cande Ize','Tomás Pereyra'].forEach(n=>SCHEME[n]=[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,n)),Tr(15,COM,'Comercial'),Tr(10,TOTO,'Compras')]);
+CRE.forEach(n=>SCHEME[n]=[L(65,['Tomás']),Pa(10,not(CRE,n)),Tr(25,COM,'Comercial')]);
+ART.forEach(n=>SCHEME[n]=[L(65,['Wi']),Tr(15,['Tomás','Gonzalo Nardo'],'Heads de Studios'),Pa(10,not(ART,n)),Tr(10,COM,'Comercial')]);
+COMS.forEach(n=>SCHEME[n]=[L(65,['Agustín Güemes']),Pa(10,not(COMS,n)),Tr(15,['Gonzalo Nardo','Jochi Urdampilleta'],'Studios'),Tr(10,FIN,'Finanzas')]);
+FIN.forEach(n=>SCHEME[n]=[L(65,['Javi García Fernández']),Pa(10,not(FC,n)),Tr(10,TOTO,'Compras'),Tr(15,COM,'Comercial')]);
+PTS.forEach(n=>SCHEME[n]=[L(75,['Sofía Lanús']),Pa(15,not(PTS,n)),Tr(10,['Iván'],'Iván (Arte)')]);
+const SOCIOS = ['Ninja','Juli','Alex'];
+const FMT = {lider:'A',pares:'C1',equipo:'C2',trans:'C3'};
+P.forEach(p=>{ const sc=SCHEME[p.name]||[]; p.jefes=[...new Set(sc.filter(c=>c.k==='lider').flatMap(c=>c.v))]; p.pares=[...new Set(sc.filter(c=>c.k==='pares').flatMap(c=>c.v))] });
+/* qué tiene que votar cada persona */
+function votesOf(name){
+ const out=[];
+ Object.entries(SCHEME).forEach(([target,sc])=>sc.forEach(c=>{ if(c.v.includes(name)) out.push({fmt:FMT[c.k], target, comp:c}) }));
+ const seen=new Set(); return out.filter(t=>{const id=t.fmt+t.target; if(seen.has(id)) return false; seen.add(id); return true});
 }
-async function loadResp(employeeId){
-  const {data, error} = await supabase.from('responses').select('*').eq('employee_id', employeeId).maybeSingle();
-  if(error) throw error;
-  if(!data) return {self:{scores:{},texts:{},done:false}, jefe:{scores:{},texts:{},done:false}, peers:{}, reports:{}};
-  return {
-    self: data.self || {scores:{},texts:{},done:false},
-    jefe: data.jefe || {scores:{},texts:{},done:false},
-    peers: data.peers || {},
-    reports: data.reports || {},
-  };
-}
-async function saveResp(employeeId, resp){
-  const {error} = await supabase.from('responses').upsert({
-    employee_id: employeeId, self: resp.self, jefe: resp.jefe, peers: resp.peers, reports: resp.reports, updated_at: new Date().toISOString(),
-  });
-  if(error) console.error('save failed', error);
-  return !error;
+const HEAD_OF = {'Tomás':'creat','Gonzalo Nardo':'pmh','Wi':'arte','Agustín Güemes':'agus','Javi García Fernández':'javi','Tomás Colombres':'tcol','Nacho Castro Arce':'pt','Sofía Lanús':'pt'};
+const EXTRA = {
+ 'Julius':'¿Cómo coordinó con Martu y el equipo Global?',
+ 'Victoria Arcasti':'¿Cómo gestionó a los proveedores? ¿Cumplió los calendarios?',
+ 'Cande Ize':'¿Cómo gestionó a los proveedores y la producción local en México? ¿Cumplió los calendarios?',
+ 'Tomás Pereyra':'¿Cumplió el calendario de coberturas? ¿Entregó en caliente a tiempo (meta: 95% o más)? ¿Cómo fue el margen por cobertura? ¿Cómo avanzó Coberturas como vertical?',
+ 'Martina Iriarte':'¿Cómo coordinó entre zonas horarias y equipos? ¿Cómo evalúa el cliente global su trabajo (input de Alex)?'};
+
+/* ---------- Preguntas ---------- */
+const COMMON = {
+ cultura:{t:'Cultura',items:[{q:'¿Cómo colabora con su equipo y con las otras áreas?'},{q:'¿Plantea sus diferencias o su malestar por los canales adecuados, y no en espacios comunes?'},{q:'¿Aporta a un buen clima de trabajo y está alineado con los valores de Laugh (pasión, energía, creatividad y humildad)?'}]},
+ compromiso:{t:'Compromiso',items:[{q:'¿Cómo respondió en los picos de trabajo (rodajes, entregas, briefs, pitches)? ¿Es puntual?'},{q:'¿Asumió responsabilidades más allá de su rol?'},{q:'¿Lidera la parte del proyecto que le corresponde a su área en todas las etapas, desde Creando hasta el cierre, sin dejar al PM/Arte o Creativo como único responsable?'}]},
+ proceso:[{q:'¿Usa y mantiene actualizadas las herramientas de trabajo: Trello, Miro, acuerdos, presentaciones, minutas, status diario de los proyectos?'},{q:'¿Da visibilidad de sus procesos y de la información, de forma que cualquiera del equipo pueda seguir un proyecto?'}]
+};
+const ROLES = {
+ cs:{t:'Creatividad · Creative Strategist',prof:[
+  {q:'¿Entregó las propuestas en fecha?',d:'% de entregas en fecha (Trello)',m:'95% o más'},
+  {q:'¿Cuántas rondas de rework tuvo antes de mostrar a PM y comercial?',d:'Rondas internas por propuesta',m:'1 como máximo'},
+  {q:'¿Cómo convirtieron los briefs formales donde fue owner?',d:'Conversión de pitches con owner (Trello)',m:'65% o más'},
+  {q:'¿Llega al deadline con la tarea hecha y revisada, o al límite?',d:'Ejemplos de entregas',m:'Sin entregas al límite recurrentes'},
+  {q:'¿Cómo se calificó el resultado creativo de sus proyectos?',d:'Calificación trimestral',m:'A definir'}],
+  proa:[{q:'¿Propuso ideas o mejoras al proceso creativo sin que se las pidieran?',d:'Ejemplos',m:'Al menos 2 en el año'},{q:'¿Incorporó nuevas herramientas, por ejemplo IA?',d:'Ejemplos'}]},
+ est:{t:'Creatividad · Estrategia',prof:[
+  {q:'¿Entregó en fecha?',d:'% de entregas en fecha',m:'95% o más'},
+  {q:'¿Qué aporte estratégico hizo a las propuestas? ¿Sus insights llegaron a la idea final?',d:'Propuestas del año',m:'A definir'},
+  {q:'¿Cómo convirtieron los pitches donde participó?',d:'Conversión (Trello)',m:'A definir'},
+  {q:'¿Qué dicen los creativos sobre la utilidad de su trabajo?',d:'Input transversal'}],
+  proa:[{q:'¿Compartió tendencias o insights sin que se los pidieran? ¿Sumó nuevas fuentes o herramientas?',d:'Ejemplos',m:'Al menos 2 en el año'}]},
+ pm:{t:'Project Management',prof:[
+  {q:'¿Cumplió los timings en pre, pro y post, de cara al cliente y puertas adentro?',d:'Hitos en fecha (cronogramas)',m:'95% o más'},
+  {q:'¿Cumplió el margen esperado? ¿Cerró acuerdos sin asumir extras in-house?',d:'Archivos de márgenes',m:'95% o más de los proyectos'},
+  {q:'¿Hizo los cierres de costos y reportes de cierre a tiempo?',d:'Fecha de cierre vs. entrega final',m:'15 días hábiles como máximo'},
+  {q:'¿Completó la planilla de feedback de post y documentó allí todos los cambios en los cortes?',d:'Planilla de post, mails',m:'100% de los proyectos'},
+  {q:'¿Documentó la información de los proyectos?',d:'Carpetas, Trello y mail'}],
+  proa:[{q:'¿Anticipó y comunicó riesgos a tiempo? ¿Propuso mejoras de proceso o templates?',d:'Ejemplos',m:'Al menos 2 en el año'}]},
+ dis:{t:'Arte, Diseño y AV · Diseño gráfico',prof:[
+  {q:'¿Entregó las piezas en fecha?',d:'% de entregas en fecha',m:'95% o más'},
+  {q:'¿Cuántas rondas de corrección tuvo por pieza? ¿Hubo rework?',d:'Rondas por pieza',m:'2 como máximo, en promedio'},
+  {q:'¿Trabajó sobre ideas aprobadas y respetó los sistemas visuales y las guías de marca?',d:'Ejemplos'},
+  {q:'¿Desarrolló trabajos in-house en lugar de sacarlos a producción externa?',d:'Piezas producidas internamente',m:'A definir con Wi'}],
+  proa:[{q:'¿Hizo propuestas visuales que sumaron al proyecto? ¿Incorporó nuevas herramientas, por ejemplo IA?',d:'Ejemplos',m:'Al menos 2 en el año'}]},
+ edi:{t:'Arte, Diseño y AV · Edición de video',prof:[
+  {q:'¿Entregó los cortes en fecha?',d:'% de cortes en fecha',m:'95% o más'},
+  {q:'¿Cuántas rondas de feedback tuvo por corte? ¿Quedaron puntos sin aplicar?',d:'Planilla de post',m:'3 rondas como máximo, sin puntos sin aplicar'},
+  {q:'¿Las entregas salieron sin errores técnicos?',d:'Ejemplos'},
+  {q:'¿Desarrolló trabajos in-house?',d:'Proyectos del año',m:'A definir con Wi'}],
+  proa:[{q:'¿Propuso soluciones de edición o anticipó versiones y formatos? ¿Mejoró los procesos de post en general?',d:'Ejemplos',m:'Al menos 2 en el año'},{q:'¿Cómo avanzó en la coordinación de postproducciones?',d:'Postproducciones coordinadas',m:'A definir con Wi'}]},
+ guada:{t:'Diseño → Brand Manager',note:'Período como diseñadora: preguntas de Diseño gráfico. Las de Brand Manager (marca, web, redes, festivales, eventos, presupuesto) están a definir con Juli.',prof:null,proa:null},
+ com:{t:'Comercial',note:'Las metas para Sólido se definen con el head del área. Si el área cobra comisiones, conviene que lo individual se apoye en la gestión y no en las ventas.',prof:[
+  {q:'¿Cumplió su objetivo de ventas y margen?',m:'A definir'},{q:'¿Cómo convirtieron los pitches donde participó?'},{q:'¿Cobró en fecha a sus clientes?'},
+  {q:'¿Mantuvo el Trello y el pipeline actualizados?'},{q:'¿Los briefs llegaron completos y a tiempo a Studios?'}],
+  proa:[{q:'¿Generó clientes o negocios nuevos? ¿Detectó oportunidades a tiempo?'}]},
+ fin:{t:'Finanzas',prof:[{q:'¿Hizo los cierres y reportes a socios en fecha?'},{q:'¿La facturación y las cobranzas están al día?'},{q:'¿Las conciliaciones salieron sin errores? ¿Los pagos se hicieron en fecha?'}],
+  proa:[{q:'¿Propuso mejoras o automatizaciones? ¿Alertó a tiempo sobre desvíos de caja o margen?'}]},
+ comp:{t:'Compras',prof:[{q:'¿Cuánto tardó en responder los pedidos?'},{q:'¿Comparó cotizaciones en cada compra?'},{q:'¿Logró ahorro contra el presupuesto?'},{q:'¿Coordinó los pagos a proveedores con Finanzas?'}],
+  proa:[{q:'¿Sumó proveedores o consiguió mejores condiciones? ¿Mejoró el proceso de compras?'}]},
+ pt:{t:'Passion Teams',prof:null,proa:[{q:'¿Anticipó riesgos y propuso mejoras? ¿Generó negocios nuevos?'}]},
+ resto:{t:'Dirección',note:'Dirección no tiene preguntas de rol definidas: se evalúan los aspectos comunes.',prof:[],proa:[]}
+};
+ROLES.pt.prof = [...ROLES.pm.prof, {q:'¿Cómo evalúa el cliente su trabajo?'}];
+ROLES.guada.prof = ROLES.dis.prof; ROLES.guada.proa = ROLES.dis.proa;
+const LEAD = [{q:'¿Cómo le fue al área frente a las metas para Sólido de su equipo?'},{q:'¿El equipo funcionó de forma que los proyectos que llevó en primera persona fueran excepcionales y no le quitaran tiempo para liderar?'},{q:'¿Acompañó y supervisó todos los proyectos de su equipo?'},{q:'¿Dio feedback constante? ¿Distribuyó bien la carga? ¿Quién de su equipo creció este año y cómo?'},{q:'¿Promovió que su equipo trabaje en conjunto con las otras áreas y lidere su parte en todas las etapas?'},{q:'¿Detectó a tiempo las necesidades de sumar gente? ¿Lideró esas búsquedas de forma eficiente y profesional?'}];
+const LEAD_X = {creat:'¿Cómo evolucionaron la conversión de pitches, el rework y el ciclo en Creando? ¿Qué % de pitches tuvo owner creativo en Trello?',
+ pmh:'¿Qué % de proyectos salió en fecha? ¿Cómo fueron el cost of sale y el margen del área? ¿Se cerraron los costos a tiempo? ¿Se evitaron cambios de mando a mitad de proyecto?',
+ agus:'¿Cómo le fue al área frente al objetivo? ¿Distribuyó bien las cuentas? ¿Coordinó con Studios?',
+ javi:'¿El flujo de caja y los reportes a socios estuvieron en fecha? ¿Cómo se desarrolló el equipo?',
+ tcol:'¿Cómo acompañó y desarrolló a Benja?',
+ pt:'¿Cómo le fue al área? ¿Acompañaron los proyectos y desarrollaron a Clemente y Bautista?',
+ arte:'¿Se cumplieron los plazos del área? ¿Cómo estuvo la carga frente a la capacidad? ¿Los pedidos llegaron con brief y tiempo? ¿Cómo avanzaron los proyectos internos? ¿El equipo lideró la post y avanzó la formación de Kito y Albertina?'};
+const CQ = {
+ C1:{t:'Voto a par',items:[{id:'cultura',t:'Cultura',q:'¿Colabora con vos y con el resto del equipo? ¿Aporta a un buen clima de trabajo?'},{id:'compromiso',t:'Compromiso',q:'¿Responde en los picos de trabajo y cumple lo que acuerda?'},{id:'conjunto',t:'Trabajo en conjunto',q:'¿Comparte información y lidera su parte en los proyectos compartidos?'}],ex:true},
+ C2:{t:'Voto a tu líder',items:[{id:'feedback',t:'Feedback',q:'¿Te da feedback claro y a tiempo?'},{id:'carga',t:'Carga de trabajo',q:'¿Distribuye bien el trabajo dentro del equipo?'},{id:'desarrollo',t:'Desarrollo',q:'¿Te ayuda a crecer y aprender?'},{id:'direccion',t:'Dirección',q:'¿El área está organizada y con objetivos claros?'},{id:'dispon',t:'Disponibilidad',q:'¿Está presente cuando el equipo lo necesita?'}],ex:false},
+ D:{t:'Input transversal',items:[],ex:false},
+ C3:{t:'Voto transversal',items:[{id:'tiempo',t:'Entregas',q:'¿Los pedidos o entregas hacia tu área llegan a tiempo y completos?'},{id:'comunica',t:'Comunicación',q:'¿Responde rápido y comunica con claridad?'},{id:'cumple',t:'Cumplimiento',q:'¿Cumple lo acordado (plazos, presupuesto y alcance)?'},{id:'anticipa',t:'Anticipación',q:'¿Anticipa problemas que afectan a tu área?'}],ex:true}
+};
+const GROUP = p=>['Studios','Creatividad','PM','Arte y AV'].includes(p.team)?'Studios':p.team;
+const VOTA_TRANSV = {Comercial:'cómo se gestionan los proyectos frente al cliente',Compras:'la gestión de costos y proveedores',Finanzas:'facturación, cobranzas y cierres',Studios:'el trabajo en conjunto en los proyectos'};
+const CIERRE = [{id:'fort',q:'Dos fortalezas principales del año'},{id:'mej',q:'Dos aspectos para mejorar'},{id:'obj',q:'Objetivos propuestos para 2027'}];
+
+function aspectsFor(p){
+ const r = ROLES[ROLE_OF[p.name]||'resto'];
+ const prof = [...COMMON.proceso, ...(r.prof||[])];
+ if(EXTRA[p.name]) prof.push({q:EXTRA[p.name],d:'Específico del rol'});
+ const out = [
+  {id:'cultura',t:'Cultura',items:COMMON.cultura.items},
+  {id:'compromiso',t:'Compromiso',items:COMMON.compromiso.items},
+  {id:'profesionalismo',t:'Profesionalismo',sub:r.t+' + proceso de trabajo común',items:prof},
+ ];
+ if(r.proa && r.proa.length) out.push({id:'proactividad',t:'Proactividad',sub:r.t,items:r.proa});
+ if(/Head/.test(p.puesto)||HEAD_OF[p.name]) out.push({id:'liderazgo',t:'Liderazgo del equipo',sub:'Solo heads',items:[...LEAD,...(HEAD_OF[p.name]?[{q:LEAD_X[HEAD_OF[p.name]],d:'Específico del head'}]:[])]});
+ return {aspects:out, role:r};
 }
 
-/* ---------- State ---------- */
-let roster = {employees:[], teams:[]};
-let empState = { id:null, resp:null, step:'select', peerIndex:0, reportIndex:0 };
+/* ---------- Helpers ---------- */
+const $ = s=>document.querySelector(s);
+const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byKey = k=>P.find(p=>p.key===k);
+const byName = n=>P.find(p=>p.name===n);
+const reportsOf = p=>P.filter(x=>x.jefes.includes(p.name));
+const app = $('#app');
+const ADMIN = location.pathname.replace(/\/+$/,'')==='/admin' || location.hash==='#admin';
+let ready=false, code=null, adminPw=null, codesUsed={};
+let myItems={};     // ids que esta persona ya envió
+const sent = id=>!!myItems[id];
+async function rpc(fn,args){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const t=await r.text(); let j=null; try{ j=t?JSON.parse(t):null }catch(e){}
+ if(!r.ok) throw {code:(j&&(j.message||j.code))||('http_'+r.status)};
+ return j;
+}
+const ERR={codigo_invalido:'Ese código no existe. Revisalo o pedile uno nuevo a RRHH.',ya_enviado:'Esto ya lo enviaste y no se puede repetir.',no_corresponde:'Este voto no te corresponde según el plan.',clave_invalida:'Contraseña incorrecta.'};
+const errTxt=e=>ERR[e&&e.code]||'No se pudo conectar. Probá de nuevo en un rato.';
+async function loadMine(){ const ids=await rpc('eval26_mis_votos',{p_codigo:code}); myItems={}; (ids||[]).forEach(i=>myItems[i]=1) }
 
-function scaleRow(current, groupKey){
-  let html = '<div class="scale-row" data-group="'+groupKey+'">';
-  for(let i=1;i<=5;i++){
-    html += `<button type="button" class="scale-btn ${current===i?'sel':''}" data-group="${groupKey}" data-val="${i}">${i}</button>`;
-  }
-  html += '</div>';
-  return html;
+/* ---------- Estado ---------- */
+let me = null;        // persona que responde
+let form = null;      // {fmt, target, data}
+try{ code=sessionStorage.getItem('laugh-eval-code') }catch(e){}
+
+/* ---------- Vista: encuesta ---------- */
+function viewSelect(){
+ if(!ready){ app.innerHTML=`<p class="sub">Cargando…</p>`; return }
+ app.innerHTML = `<h1 class="title">Evaluación de desempeño 2026</h1>
+ <p class="sub">Ingresá tu código personal. Te lo pasa RRHH y es solo tuyo: no lo compartas.</p>
+ <form id="lf"><input type="text" id="cd" autocomplete="off" autocapitalize="characters" placeholder="Tu código" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700">
+ <div id="msg"></div>
+ <div class="row" style="margin-top:16px"><span class="sp"></span><button class="btn pri" id="go">Entrar</button></div></form>`;
+ $('#lf').onsubmit=async e=>{ e.preventDefault();
+  const c=$('#cd').value.trim().toUpperCase(); if(!c) return;
+  const b=$('#go'); b.disabled=true; b.textContent='Entrando…';
+  try{ const k=await rpc('eval26_login',{p_codigo:c}); if(!k||!byKey(k)) throw {code:'codigo_invalido'};
+   code=c; me=byKey(k); try{sessionStorage.setItem('laugh-eval-code',c)}catch(e){}; await loadMine(); render() }
+  catch(err){ b.disabled=false; b.textContent='Entrar'; $('#msg').innerHTML=`<div class="warn">${esc(errTxt(err))}</div>` }
+ };
 }
-function getJefe(emp){ return emp.jefeId ? roster.employees.find(e=>e.id===emp.jefeId) : null; }
-function getPeers(emp){
-  const jefe = getJefe(emp);
-  return roster.employees.filter(e => e.teamId && e.teamId===emp.teamId && e.id!==emp.id && e.id!==(jefe&&jefe.id));
+function viewTasks(){
+ const rk=ROLE_OF[me.name]||'resto', socio=SOCIOS.includes(me.name), mine=votesOf(me.name), sc=SCHEME[me.name];
+ const nD=Object.values(myItems).filter(r=>r.fmt==='D'&&r.evaluador===me.key).length;
+ const t = (id,l,h,p,fmt,tg,cl)=>{const ok=sent(id);return `<div class="card task ${ok?'locked':''}" data-fmt="${fmt}" data-tg="${tg||''}" data-cl="${esc(cl||'')}" data-lock="${ok?1:''}"><span class="ltr">${l}</span><div class="sp"><h3>${esc(h)}</h3><p>${esc(ok?'Ya lo enviaste. No se puede volver a completar.':p)}</p></div>${ok?'<span class="pill ok">Enviado</span>':'<span class="pill">Pendiente</span>'}</div>`};
+ const TXT={A:['A','Evaluar a ','Evaluación completa: nivel por aspecto, ejemplos y cierre'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo. Cuenta solo si votan al menos dos del equipo'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
+ const order={A:0,C2:1,C1:2,C3:3};
+ const pend=mine.filter(v=>!sent(v.fmt+'__'+me.key+'__'+byName(v.target).key)).length+(socio||sent('B__'+me.key+'__'+me.key)?0:1);
+ app.innerHTML = `<div class="row"><h1 class="title sp">Hola, ${esc(me.name.split(' ')[0])}</h1><button class="btn gho" id="chg">Salir</button></div>
+ <p class="sub">${esc(me.puesto)} · ${esc(me.team)}${socio?'':' · Preguntas de: '+esc(ROLES[rk].t)} · ${pend?pend+' pendiente'+(pend>1?'s':''):'Completaste todo ✓'}</p>
+
+ ${sc?`<div class="card"><p class="q" style="margin-bottom:10px">Cómo se arma tu resultado</p><div class="map">${sc.map(c=>`<div><span>${esc(c.l)} · ${c.w}%</span>${esc(c.v.join(', '))}</div>`).join('')}</div></div>`:''}
+ ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Tus aspectos, en primera persona, más qué necesitás de Laugh','B',me.key)}
+ ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byName(v.target),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.fmt==='C3'?'Voto '+v.comp.l+': ':x[1])+tg.name,x[2],v.fmt,tg.key,v.comp.l)}).join('')}
+ ${t('D-any','D','Input transversal (opcional, sin puntaje)','Para cualquier persona de otra área con la que trabajaste'+(nD?' · ya enviaste '+nD:''),'D','')}`;
+ $('#chg').onclick=()=>{me=null;code=null;myItems={};try{sessionStorage.removeItem('laugh-eval-code')}catch(e){};render()};
+ app.querySelectorAll('.task').forEach(el=>el.onclick=()=>{ if(el.dataset.lock) return; openForm(el.dataset.fmt, el.dataset.tg, el.dataset.cl) });
 }
-function getReports(emp){
-  return roster.employees.filter(e => e.jefeId === emp.id);
+function openForm(fmt, tgKey, cl){
+ form = {fmt, cl, target: tgKey?byKey(tgKey):null, data:{lv:{},ev:{},ex:{},ci:{},freq:{}}};
+ render(); scrollTo(0,0);
 }
 
-async function boot(){
-  try{ roster = await loadRoster(); }
-  catch(err){
-    app.innerHTML = `<div id="rootPad" style="max-width:520px;margin:60px auto;padding:0 20px;"><div class="err-box">No se pudo conectar con la base de datos. Revisá que config.js tenga la URL y la clave de Supabase correctas.<br><br><code>${esc(String(err.message||err))}</code></div></div>`;
-    return;
-  }
-  render();
+function levelBlock(aid){
+ const v=form.data.lv[aid]; const hi=v>=4;
+ return `<div class="lvl"><div class="lab">Nivel de ${esc(aid==='profesionalismo'?'Profesionalismo':aid[0].toUpperCase()+aid.slice(1))}</div>
+ <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${aid}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div>
+ ${hi?`<div class="ex"><label>Destacado y Referente piden al menos dos ejemplos concretos. Se validan en la sesión de calibración.</label>
+ <textarea data-ex="${aid}:0" placeholder="Ejemplo 1">${esc(form.data.ex[aid+':0'])}</textarea><textarea data-ex="${aid}:1" placeholder="Ejemplo 2">${esc(form.data.ex[aid+':1'])}</textarea></div>`:''}</div>`;
+}
+function viewForm(){
+ const {fmt,target}=form;
+ if(fmt[0]==='C'||fmt==='D') return viewC();
+ const {aspects, role}=aspectsFor(target);
+ const self = fmt==='B';
+ app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
+ <h1 class="title" style="margin-top:16px">${self?'Autoevaluación':'Evaluación a '+esc(target.name)}</h1>
+ <p class="sub">${self?'Respondé las preguntas pensando en vos. ':'Revisá sus datos (Trello, planilla de post, márgenes, cronogramas) contra la meta para Sólido. '}Elegí un nivel por aspecto. La evidencia por pregunta es opcional, pero ayuda en la calibración.</p>
+ ${role.note?`<div class="note">${esc(role.note)}</div>`:''}
+ ${aspects.map(a=>`<section class="asp"><h2>${esc(a.t)}</h2>${a.sub?`<p>${esc(a.sub)}</p>`:''}</section>
+  ${a.items.map((it,i)=>`<div class="card"><p class="q">${esc(it.q)}</p>
+   ${it.d||it.m?`<div class="meta">${it.d?`<span class="pill">Dato: ${esc(it.d)}</span>`:''}${it.m?`<span class="pill acc">Meta Sólido: ${esc(it.m)}</span>`:''}</div>`:''}
+   <textarea data-ev="${a.id}:${i}" placeholder="Evidencia / ejemplos (opcional)">${esc(form.data.ev[a.id+':'+i])}</textarea></div>`).join('')}
+  ${levelBlock(a.id)}`).join('')}
+ <section class="asp"><h2>Cierre</h2></section>
+ ${CIERRE.concat(self?[{id:'nec',q:'¿Qué necesitás de Laugh para crecer?'}]:[]).map(c=>`<div class="card"><p class="q">${esc(c.q)}</p><textarea data-ci="${c.id}">${esc(form.data.ci[c.id])}</textarea></div>`).join('')}
+ <div class="card"><p class="q">¿Candidato/a a promoción o revisión salarial?</p><div class="opts" data-grp="promo">${['Sí','Más adelante','No'].map(o=>`<button type="button" data-o="${o}" class="${form.data.freq.promo===o?'sel':''}">${o}</button>`).join('')}</div></div>
+ <div id="msg"></div>
+ <div class="row" style="margin-top:18px"><span class="sp"></span><button class="btn pri" id="send">Enviar</button></div>`;
+ wire(aspects);
+}
+function qBlock(q){
+ const v=form.data.lv[q.id];
+ return `<div class="lvl"><div class="lab" style="opacity:1;font-size:15px;font-weight:600">${esc(q.q)}</div>
+ <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${q.id}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div></div>`;
+}
+function viewC(){
+ const {fmt}=form, def=CQ[fmt], g=GROUP(me);
+ const others = P.filter(p=>GROUP(p)!==g && !SOCIOS.includes(p.name) && p.name!==me.name).sort((a,b)=>a.name.localeCompare(b.name));
+ app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
+ <h1 class="title" style="margin-top:16px">${fmt==='C3'?'Voto '+esc(form.cl||'transversal'):esc(def.t)}${form.target&&fmt!=='D'?': '+esc(form.target.name):''}</h1>
+ <p class="sub">${fmt==='D'?'No elegís niveles: tus respuestas son evidencia para su líder.':'Elegí un nivel en cada pregunta. Tu voto es el promedio de esos niveles.'}${fmt==='C3'&&VOTA_TRANSV[g]?' Desde '+esc(g)+' votás por '+esc(VOTA_TRANSV[g])+'.':''}</p>
+ ${fmt==='C2'?'<div class="note">🔒 Voto anónimo: tu líder no ve quién votó, y el voto del equipo cuenta solo si votan al menos dos integrantes.</div>':''}
+ ${fmt==='D'?`<div class="card"><p class="q">¿Sobre quién querés dar input?</p><select id="dt"><option value="">Elegí una persona…</option>${others.map(p=>{const dn=sent('D__'+me.key+'__'+p.key);return `<option value="${p.key}" ${dn?'disabled':''} ${form.target&&form.target.key===p.key?'selected':''}>${esc(p.name)} · ${esc(p.team)}${dn?' (ya votado)':''}</option>`}).join('')}</select></div>`:''}
+ ${def.items.map(qBlock).join('')}
+ ${def.ex?`<div class="card"><p class="q">Ejemplo (opcional): una situación concreta que respalde tu voto.</p><textarea data-ci="ej">${esc(form.data.ci.ej)}</textarea></div>`:''}
+ ${fmt==='C3'||fmt==='D'?`<section class="asp"><h2>Input para su líder</h2><p>Sin puntaje: sirve como evidencia en la calibración.</p></section>
+  ${[['proy','¿En qué proyectos trabajaste con esta persona?'],['bien','¿Qué hizo especialmente bien?'],['mejor','¿Qué podría mejorar?']].map(([id,q])=>`<div class="card"><p class="q">${q}</p><textarea data-ci="${id}">${esc(form.data.ci[id])}</textarea></div>`).join('')}
+  ${[['lidero','¿Lideró la parte del proyecto que le correspondía en conjunto con tu área?'],['visib','¿Dio visibilidad de sus procesos y de la información?']].map(([id,q])=>`<div class="card"><p class="q">${q}</p><div class="opts" data-grp="${id}">${FREQ.map(o=>`<button type="button" data-o="${o}" class="${form.data.freq[id]===o?'sel':''}">${o}</button>`).join('')}</div></div>`).join('')}`:''}
+ <div id="msg"></div>
+ <div class="row" style="margin-top:18px">${fmt==='C1'||fmt==='C3'?'<button class="btn gho" id="skip">No trabajamos juntos este año</button>':''}<span class="sp"></span><button class="btn pri" id="send">Enviar voto</button></div>`;
+ if($('#dt')) $('#dt').onchange=e=>{form.target=byKey(e.target.value)||null};
+ if($('#skip')) $('#skip').onclick=()=>{ if($('#skip').dataset.c!=='1'){$('#skip').dataset.c='1';$('#skip').textContent='Confirmar: no trabajamos juntos';return} form.data.skip=true; submit(null) };
+ wire(null);
+}
+function wire(aspects){
+ $('#back').onclick=()=>{form=null;render()};
+ app.querySelectorAll('textarea').forEach(ta=>ta.oninput=()=>{
+  const d=form.data; if(ta.dataset.ev) d.ev[ta.dataset.ev]=ta.value; else if(ta.dataset.ex) d.ex[ta.dataset.ex]=ta.value; else if(ta.dataset.ci) d.ci[ta.dataset.ci]=ta.value;});
+ app.querySelectorAll('.scale button').forEach(b=>b.onclick=()=>{const y=scrollY;form.data.lv[b.dataset.a]=+b.dataset.v;render();scrollTo(0,y)});
+ app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const g=b.parentElement.dataset.grp;form.data.freq[g]=b.dataset.o;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});
+ $('#send').onclick=()=>submit(aspects);
+}
+async function submit(aspects){
+ const d=form.data, msg=$('#msg'), errs=[];
+ if(form.fmt==='D'){
+  if(!form.target) errs.push('Elegí sobre quién das input.');
+  if(!(d.ci.bien||'').trim() && !(d.ci.mejor||'').trim()) errs.push('Escribí al menos qué hizo bien o qué podría mejorar.');
+ } else if(form.fmt[0]==='C'){
+  if(!form.target) errs.push('Elegí sobre quién votás.');
+  if(!d.skip) CQ[form.fmt].items.forEach(q=>{ if(!d.lv[q.id]) errs.push('Falta el nivel de '+q.t+'.') });
+ } else {
+  aspects.forEach(a=>{const v=d.lv[a.id];
+   if(!v) errs.push('Falta el nivel de '+a.t+'.');
+   else if(v>=4 && (!(d.ex[a.id+':0']||'').trim() || !(d.ex[a.id+':1']||'').trim())) errs.push(a.t+' en '+LV[v-1]+' necesita dos ejemplos.');});
+ }
+ if(errs.length){msg.innerHTML=`<div class="warn">${errs.map(esc).join('<br>')}</div>`;return}
+ const id = form.fmt+'__'+me.key+'__'+form.target.key;
+ if(sent(id)){msg.innerHTML='<div class="warn">Esto ya lo enviaste y no se puede repetir.</div>';return}
+ const btn=$('#send'), lbl=btn.textContent; btn.disabled=true; btn.textContent='Enviando…';
+ try{
+  await rpc('eval26_votar',{p_codigo:code,p_fmt:form.fmt,p_evaluado:form.target.key,p_data:{niveles:d.skip?{}:d.lv, skip:!!d.skip, evidencia:d.ev, ejemplos:d.ex, cierre:d.ci, opciones:d.freq}});
+  myItems[id]=1; form=null; render(); scrollTo(0,0);
+ }catch(e){
+  if(e&&e.code==='ya_enviado'){ myItems[id]=1; form=null; render(); return }
+  btn.disabled=false; btn.textContent=lbl; msg.innerHTML=`<div class="warn">${esc(errTxt(e))}</div>`}
 }
 
+/* ---------- Vista: admin ---------- */
+let rows=[], adminErr='', sel=null, codes=null, loading=false;
+async function loadAdmin(){
+ loading=true;
+ try{ const d=await rpc('eval26_admin',{p_clave:adminPw});
+  rows=(d.votos||[]).map(v=>({fmt:v.fmt,evaluador:v.evaluador,evaluado:v.evaluado,enviado:v.enviado,...(v.data||{})}));
+  codesUsed={}; (d.personas||[]).forEach(p=>codesUsed[p.key]=p.ingreso); adminErr='';
+ }catch(e){ adminErr=errTxt(e); if(e&&e.code==='clave_invalida'){ adminPw=null; try{sessionStorage.removeItem('laugh-eval-pw')}catch(_){}} }
+ loading=false; render();
+}
+const mean = a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const lvTxt=v=>LV[Math.min(5,Math.max(1,Math.round(v)))-1]+(Number.isInteger(v)?'':' ('+v.toFixed(1)+')');
+const voteAvg = r=>mean(Object.values(r.niveles||{}));      // voto corto: promedio de sus preguntas / evaluación A: promedio de aspectos
+function avgLv(list){const o={};list.forEach(r=>Object.entries(r.niveles||{}).forEach(([k,v])=>{(o[k]=o[k]||[]).push(v)}));const m={};Object.entries(o).forEach(([k,v])=>m[k]=mean(v));return m}
+/* conversión del plan (sección 5) */
+const BANDS=[[4.5,'Referente',100,'ok'],[4,'Destacado',75,'ok'],[3,'Sólido',20,'ok'],[2,'En desarrollo',0,'bad'],[0,'No logrado',0,'bad']];
+const band = v=>BANDS.find(b=>v>=b[0]);
+function compute(p){
+ const sc=SCHEME[p.name]; if(!sc) return null;
+ const comps=sc.map(c=>{
+  const fmt=FMT[c.k];
+  const votes=fmt==='C2' ? rows.filter(r=>r.fmt==='C2'&&r.evaluado===p.key) : c.v.map(n=>{const vp=byName(n);return vp&&rows.find(r=>r.fmt===fmt&&r.evaluado===p.key&&r.evaluador===vp.key)}).filter(Boolean);
+  const valid=votes.filter(r=>!r.skip);
+  const min=c.k==='lider'?c.v.length:((c.k==='pares'||c.k==='equipo')?(c.m||2):1);
+  const val= c.k==='lider' ? (valid.length?mean(Object.values(avgLv(valid))):null) : mean(valid.map(voteAvg));
+  const ok = val!=null && valid.length>=min;
+  return {...c,fmt,votes,valid,min,val,ok};
+ });
+ const lid=comps.filter(c=>c.k==='lider'), lidOk=lid.every(c=>c.ok), Lw=lid.reduce((a,c)=>a+c.w,0);
+ const lost=comps.filter(c=>c.k!=='lider'&&!c.ok).reduce((a,c)=>a+c.w,0);
+ comps.forEach(c=>{ c.ew = c.k==='lider' ? c.w+lost*c.w/Lw : (c.ok?c.w:0) });
+ const tw=comps.reduce((a,c)=>a+c.ew,0);
+ const fin = lidOk ? comps.reduce((a,c)=>a+(c.ew?c.ew*c.val:0),0)/tw : null;
+ comps.forEach(c=>{c.ew=c.ew*100/tw});
+ const B=rows.find(r=>r.fmt==='B'&&r.evaluado===p.key);
+ const allVotes=comps.reduce((a,c)=>a+c.v.length,0), got=comps.reduce((a,c)=>a+c.votes.length,0);
+ return {p,comps,fin,B,lidOk,got,allVotes,lid};
+}
+function viewAdmin(){
+ if(!adminPw){
+  app.innerHTML=`<h1 class="title">Panel de calibración</h1><p class="sub">Acceso restringido.</p>
+  <form id="af"><input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password">${adminErr?`<div class="warn">${esc(adminErr)}</div>`:''}
+  <div class="row" style="margin-top:16px"><span class="sp"></span><button class="btn pri">Entrar</button></div></form>`;
+  $('#af').onsubmit=e=>{e.preventDefault();adminPw=$('#pw').value;try{sessionStorage.setItem('laugh-eval-pw',adminPw)}catch(_){};adminErr='';app.innerHTML='<p class="sub">Cargando…</p>';loadAdmin()};
+  return;
+ }
+ const data=P.filter(p=>!SOCIOS.includes(p.name)).map(p=>compute(p)||{p,comps:null,fin:null,B:rows.find(r=>r.fmt==='B'&&r.evaluado===p.key)});
+ const ev=data.filter(x=>x.comps), closed=ev.filter(x=>x.fin!=null);
+ const dist=BANDS.map(b=>[b,closed.filter(x=>band(x.fin)===b).length]);
+ app.className='wide';
+ app.innerHTML = `<h1 class="title">Panel de calibración</h1>
+ <div class="row" style="margin-bottom:6px"><span class="sp"></span><button class="btn gho" id="codes">Códigos de acceso</button><button class="btn gho" id="ref">${loading?'Actualizando…':'Actualizar'}</button><button class="btn gho" id="out">Salir</button></div>
+ <div id="codesBox"></div>
+ <p class="sub">Se actualiza cada 30 segundos. Cada persona se calcula con su fila de la tabla de pesos del plan. Si un voto no aplica, o si pares o equipo tienen menos de dos votos, su peso pasa al líder.</p>
+ ${adminErr?`<div class="warn">${esc(adminErr)}</div>`:''}
+ <div class="stats">
+  <div class="stat"><b>${data.filter(x=>x.B).length}/${data.length}</b><span>autoevaluaciones</span><div class="bar"><i style="width:${data.filter(x=>x.B).length/data.length*100}%"></i></div></div>
+  <div class="stat"><b>${closed.length}/${ev.length}</b><span>con evaluación de líder completa</span><div class="bar"><i style="width:${ev.length?closed.length/ev.length*100:0}%"></i></div></div>
+  <div class="stat"><b>${rows.filter(r=>r.fmt!=='B'&&r.fmt!=='D').length}</b><span>votos recibidos</span></div>
+  <div class="stat"><b>${closed.filter(x=>x.fin>=3).length}</b><span>cobran componente individual (Sólido o más)</span></div>
+ </div>
+ <div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp">Conversión a bono individual</h3></div>
+ <div class="map">${dist.map(([b,n])=>`<div><span>${b[1]} · ${b[0]?(b[0]===4.5?'4,5 a 5':b[0]===4?'4 a 4,4':b[0]===3?'3 a 3,9':'2 a 2,9'):'menos de 2'}</span><b>${b[2]}%</b> del individual · ${n} persona${n===1?'':'s'}</div>`).join('')}</div></div>
+ <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Persona</th><th>Ingresó</th><th>Área</th><th>Auto</th><th>Líder</th><th>Votos</th><th>Final</th><th>Nivel</th><th>Pago ind.</th></tr></thead><tbody>
+ ${data.map(x=>{const b=x.fin!=null?band(x.fin):null;return `<tr class="cl" data-k="${x.p.key}"><td><b>${esc(x.p.name)}</b></td><td>${codesUsed[x.p.key]?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td><td>${esc(x.p.team)}</td>
+  <td>${x.B?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td>
+  <td>${x.comps?`<span class="pill ${x.lidOk?'ok':''}">${x.lid.reduce((a,c)=>a+c.votes.length,0)}/${x.lid.reduce((a,c)=>a+c.v.length,0)}</span>`:'—'}</td>
+  <td class="n">${x.comps?x.got+'/'+x.allVotes:'—'}</td>
+  <td class="n"><b>${x.fin!=null?x.fin.toFixed(2):'—'}</b></td>
+  <td>${b?`<span class="pill ${b[3]}">${b[1]}</span>`:`<span class="pill">${x.comps?'Falta líder':'Sin tabla de pesos'}</span>`}</td>
+  <td class="n">${b?b[2]+'%':'—'}</td></tr>`}).join('')}
+ </tbody></table></div>
+ <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn gho" id="csv">Copiar tabla para Excel</button></div>
+ <div id="det" class="det"></div>`;
+ $('#ref').onclick=()=>loadAdmin();
+ $('#out').onclick=()=>{adminPw=null;rows=[];try{sessionStorage.removeItem('laugh-eval-pw')}catch(_){};render()};
+ $('#codes').onclick=async()=>{const box=$('#codesBox');
+  try{ codes=codes||await rpc('eval26_admin_codigos',{p_clave:adminPw});
+   box.innerHTML=`<div class="card"><div class="row"><h3 class="sp">Códigos personales</h3><button class="btn gho" id="ccp">Copiar para Excel</button></div><p class="sub" style="font-size:14px">Mandale a cada persona solo el suyo, por privado.</p><div class="scroll"><table><thead><tr><th>Persona</th><th>Código</th></tr></thead><tbody>${codes.map(c=>`<tr><td>${esc((byKey(c.key)||{name:c.key}).name)}</td><td><b style="letter-spacing:.1em">${esc(c.codigo)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+   $('#ccp').onclick=async()=>{try{await navigator.clipboard.writeText(codes.map(c=>(byKey(c.key)||{name:c.key}).name+'\t'+c.codigo).join('\n'));$('#ccp').textContent='Copiado ✓'}catch(e){$('#ccp').textContent='No se pudo copiar'}};
+  }catch(e){ box.innerHTML=`<div class="warn">${esc(errTxt(e))}</div>` } };
+ app.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>{sel=tr.dataset.k;showDet(data);$('#det').scrollIntoView({behavior:'smooth'})});
+ $('#csv').onclick=async()=>{const f=v=>v!=null?v.toFixed(2).replace('.',','):'';
+  const t=['Persona\tÁrea\tAutoevaluación\tFinal\tNivel\tPago individual %'].concat(data.map(x=>{const b=x.fin!=null?band(x.fin):null;return [x.p.name,x.p.team,x.B?'Sí':'No',f(x.fin),b?b[1]:'',b?b[2]:''].join('\t')})).join('\n');
+  try{await navigator.clipboard.writeText(t);$('#csv').textContent='Copiado ✓'}catch(e){$('#csv').textContent='No se pudo copiar'}};
+ if(sel) showDet(data);
+}
+function showDet(data){
+ const x=data.find(d=>d.p.key===sel); if(!x) return;
+ const As=x.comps?x.comps.filter(c=>c.k==='lider').flatMap(c=>c.valid):[];
+ const A=As.length?avgLv(As):null;
+ const asp=['cultura','compromiso','profesionalismo','proactividad','liderazgo'].filter(k=>(A&&A[k])||(x.B&&x.B.niveles[k]));
+ const ex=(r,k)=>r?[r.ejemplos[k+':0'],r.ejemplos[k+':1']].filter(Boolean):[];
+ const b=x.fin!=null?band(x.fin):null;
+ $('#det').innerHTML = `<div class="card"><div class="row"><h2 class="sp">${esc(x.p.name)}</h2>${b?`<span class="pill ${b[3]}">${b[1]} · ${x.fin.toFixed(2)} · cobra ${b[2]}%</span>`:''}</div>
+ ${FLAGS[x.p.name]?`<div class="note" style="margin-top:10px">${esc(FLAGS[x.p.name])}</div>`:''}
+ ${x.comps?`<h3 style="margin-top:14px">Cálculo</h3><div class="scroll"><table><thead><tr><th>Componente</th><th>Quién vota</th><th>Votos</th><th>Promedio</th><th>Peso plan</th><th>Peso aplicado</th></tr></thead><tbody>
+  ${x.comps.map(c=>`<tr><td><b>${esc(c.l)}</b></td><td>${c.k==='equipo'?'Equipo ('+c.v.length+')':esc(c.v.join(', '))}</td><td class="n">${c.valid.length}/${c.v.length}${c.votes.length>c.valid.length?' <small>('+(c.votes.length-c.valid.length)+' no trabajó)</small>':''}</td>
+   <td class="n">${c.val!=null?c.val.toFixed(2):'—'}${c.val!=null&&!c.ok?' <small>no alcanza mínimo</small>':''}</td><td class="n">${c.w}%</td><td class="n">${c.ew?c.ew.toFixed(1).replace('.0','')+'%':'0%'}</td></tr>`).join('')}
+ </tbody></table></div>`:''}
+ ${asp.length?`<h3 style="margin-top:18px">Aspectos</h3><div class="cmp"><div class="h">Aspecto</div><div class="h">Autoevaluación</div><div class="h">Líder${As.length>1?'es (promedio)':''}</div>
+ ${asp.map(k=>`<div><b>${k[0].toUpperCase()+k.slice(1)}</b></div><div>${x.B&&x.B.niveles[k]?LV[x.B.niveles[k]-1]:'—'}</div><div>${A&&A[k]?`<b>${lvTxt(A[k])}</b>`:'—'}</div>`).join('')}</div>`:''}
+ ${As.map(L=>{const g=(Object.values(L.niveles).length?Object.entries(L.niveles):[]).filter(([k,v])=>[...asp].includes(k));const spread=As.length>1?asp.filter(k=>{const v=As.map(r=>r.niveles[k]).filter(Boolean);return v.length>1&&Math.max(...v)-Math.min(...v)>1}):[];return `<h3 style="margin-top:18px">De ${esc((byKey(L.evaluador)||{}).name||'líder')}</h3>
+  ${spread.length?`<div class="warn">Diferencia de más de 1 punto entre líderes en: ${esc(spread.join(', '))}. Se conversa en la reunión de alineación.</div>`:''}
+  ${asp.flatMap(k=>ex(L,k).map(t=>`<div class="quote"><b>${k}:</b> ${esc(t)}</div>`)).join('')}
+  ${CIERRE.map(c=>L.cierre[c.id]?`<div class="quote"><b>${c.q}:</b> ${esc(L.cierre[c.id])}</div>`:'').join('')}
+  ${L.opciones&&L.opciones.promo?`<p>Promoción / revisión salarial: <span class="pill acc">${esc(L.opciones.promo)}</span></p>`:''}`}).join('')}
+ ${x.B&&x.B.cierre.nec?`<h3 style="margin-top:18px">Qué necesita de Laugh</h3><div class="quote">${esc(x.B.cierre.nec)}</div>`:''}
+ ${x.comps?x.comps.filter(c=>c.k!=='lider').map(c=>{const def=CQ[c.fmt];
+   const per=def.items.map(q=>{const v=c.valid.map(r=>r.niveles[q.id]).filter(Boolean);return `<div><b>${esc(q.t)}</b></div><div>${v.length?lvTxt(mean(v)):'—'}</div><div>${v.length} voto${v.length===1?'':'s'}</div>`}).join('');
+   return `<h3 style="margin-top:22px">${esc(c.l)}${c.k==='equipo'?' (anónimo)':''} · ${c.valid.length} voto${c.valid.length===1?'':'s'}</h3>
+   ${c.valid.length?`<div class="cmp"><div class="h">Pregunta</div><div class="h">Promedio</div><div class="h">Votos</div>${per}</div>`:''}
+   ${c.valid.map(r=>{const who=c.k==='equipo'?'':esc((byKey(r.evaluador)||{}).name||'')+': ';const q=r.cierre||{};const parts=[q.ej&&'<b>Ejemplo:</b> '+esc(q.ej),q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor)].filter(Boolean);return parts.length?`<div class="quote">${who}${parts.join('\n')}</div>`:''}).join('')}`}).join(''):''}
+ ${(()=>{const D=rows.filter(r=>r.fmt==='D'&&r.evaluado===x.p.key);return D.length?`<h3 style="margin-top:22px">Input transversal sin puntaje · ${D.length}</h3>`+D.map(r=>{const q=r.cierre||{};return `<div class="quote">${esc((byKey(r.evaluador)||{}).name||'')}: ${[q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor),'Lideró su parte: '+esc((r.opciones||{}).lidero||'—')+' · Visibilidad: '+esc((r.opciones||{}).visib||'—')].filter(Boolean).join('\n')}</div>`}).join(''):''})()}
+ </div>`;
+}
+
+/* ---------- Router ---------- */
 function render(){
-  if(empState.step === 'select'){
-    app.innerHTML = `
-      <div class="eyebrow"><span class="dot"></span>LAUGH · Calibración de resultados</div>
-      <h1>Encuesta de desempeño</h1>
-      <p class="subtitle">Autoevaluación, evaluación a tu jefe directo y a tus compañeros de equipo. Elegí tu nombre para empezar.</p>
-      ${roster.employees.length === 0 ? `
-        <div class="card"><p class="q">Todavía no se cargó el equipo en el sistema.</p>
-        <p style="color:var(--ink-muted);font-size:14px;">Pedile al admin que configure los empleados antes de completar la encuesta.</p></div>
-      ` : `
-        <select id="empSelect">
-          <option value="">Seleccioná tu nombre…</option>
-          ${roster.employees.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}
-        </select>
-        <div class="btn-row"><div class="spacer"></div><button class="btn btn-primary" id="startBtn" disabled>Continuar</button></div>
-      `}
-    `;
-    const sel = document.getElementById('empSelect');
-    if(sel){
-      sel.addEventListener('change', ()=>{ document.getElementById('startBtn').disabled = !sel.value; });
-      document.getElementById('startBtn').addEventListener('click', startAsEmployee);
-    }
-    return;
-  }
-
-  const emp = roster.employees.find(e=>e.id===empState.id);
-  if(!emp){ empState = {id:null, resp:null, step:'select', peerIndex:0, reportIndex:0}; return render(); }
-  const jefe = getJefe(emp);
-  const peers = getPeers(emp);
-  const reports = getReports(emp);
-  const totalSteps = 1 + (jefe?1:0) + peers.length + reports.length;
-  let doneSteps = 0;
-  if(empState.resp.self.done) doneSteps++;
-  if(jefe && empState.resp.jefe.done) doneSteps++;
-  peers.forEach(p=>{ if(empState.resp.peers[p.id] && empState.resp.peers[p.id].done) doneSteps++; });
-  reports.forEach(r=>{ if(empState.resp.reports[r.id] && empState.resp.reports[r.id].done) doneSteps++; });
-
-  if(empState.step === 'done'){
-    app.innerHTML = `
-      <div class="eyebrow"><span class="dot"></span>LAUGH · Calibración de resultados</div>
-      <div class="center-box">
-        <div class="big">✔</div>
-        <h2>¡Gracias, ${esc(emp.name.split(' ')[0])}!</h2>
-        <p class="subtitle" style="margin-top:8px;">Ya enviaste tu encuesta completa. Tus respuestas sobre tu jefe y compañeros son anónimas.</p>
-        <button class="btn btn-ghost" id="backHomeBtn" style="margin-top:10px;">Volver al inicio</button>
-      </div>
-    `;
-    document.getElementById('backHomeBtn').addEventListener('click', ()=>{ empState={id:null,resp:null,step:'select',peerIndex:0,reportIndex:0}; render(); });
-    return;
-  }
-
-  if(empState.step === 'self'){
-    app.innerHTML = `
-      <div class="step-label">Paso 1 de ${totalSteps} · ${esc(emp.name)}</div>
-      <div class="track"><div class="track-fill" style="width:${(doneSteps/totalSteps*100)}%"></div></div>
-      <h1>Autoevaluación</h1>
-      <p class="subtitle">Marcá qué tan de acuerdo estás con cada frase, del 1 (totalmente en desacuerdo) al 5 (totalmente de acuerdo).</p>
-      ${SELF_SECTIONS.map(sec => `
-        <div class="section-block">
-          <div class="section-bar"></div>
-          <h2>${sec.title}</h2>
-          <p class="subtitle">${sec.subtitle}</p>
-          ${sec.items.map(it => `
-            <div class="card">
-              <p class="q">${esc(it.text)}</p>
-              ${scaleRow(empState.resp.self.scores[it.id], 'self:'+it.id)}
-            </div>
-          `).join('')}
-        </div>
-      `).join('')}
-      <div class="section-block">
-        <div class="section-bar"></div>
-        <h2>Para contarnos con tus palabras</h2>
-        ${SELF_OPEN.map(o => `
-          <label class="field-label">${esc(o.label)}</label>
-          <textarea data-scope="self" data-id="${o.id}" placeholder="Opcional">${esc(empState.resp.self.texts[o.id]||'')}</textarea>
-        `).join('')}
-      </div>
-      <div id="selfWarn" class="warn" style="display:none;">Respondé todas las preguntas con escala para continuar.</div>
-      <div class="btn-row"><div class="spacer"></div><button class="btn btn-primary" id="nextBtn">${jefe||peers.length>0 ? 'Continuar' : 'Enviar'}</button></div>
-    `;
-    wireScaleButtons();
-    wireTextareas();
-    document.getElementById('nextBtn').addEventListener('click', submitSelf);
-    return;
-  }
-
-  if(empState.step === 'jefe'){
-    app.innerHTML = `
-      <div class="step-label">Paso ${1+(empState.resp.self.done?1:0)} de ${totalSteps} · ${esc(emp.name)}</div>
-      <div class="track"><div class="track-fill" style="width:${(doneSteps/totalSteps*100)}%"></div></div>
-      <h1>Evaluación de tu jefe directo: ${esc(jefe.name)}</h1>
-      <div class="anon-banner">🔒 Esta sección es 100% anónima: tus respuestas se reportan únicamente de forma agregada junto a las de tus compañeros de equipo. Nadie —ni tu jefe ni administración— puede ver tu respuesta individual.</div>
-      <div class="scale-legend">
-        <div style="font-size:11px;font-weight:800;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Escala</div>
-        ${[1,2,3,4,5].map(n=>`<div class="row"><span class="num">${n}</span>${SCALE_LABELS[n]}</div>`).join('')}
-      </div>
-      ${JEFE_ITEMS.map(it => `
-        <div class="card">
-          <p class="q">${esc(it.text)}</p>
-          ${scaleRow(empState.resp.jefe.scores[it.id], 'jefe:'+it.id)}
-        </div>
-      `).join('')}
-      ${JEFE_OPEN.map(o => `
-        <label class="field-label">${esc(o.label)}</label>
-        <textarea data-scope="jefe" data-id="${o.id}" placeholder="Opcional — se reporta de forma anónima">${esc(empState.resp.jefe.texts[o.id]||'')}</textarea>
-      `).join('')}
-      <div id="jefeWarn" class="warn" style="display:none;">Respondé todas las preguntas con escala para continuar.</div>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="backBtn">Atrás</button>
-        <div class="spacer"></div>
-        <button class="btn btn-primary" id="nextBtn">${peers.length>0?'Continuar':'Enviar'}</button>
-      </div>
-    `;
-    wireScaleButtons();
-    wireTextareas();
-    document.getElementById('backBtn').addEventListener('click', ()=>{ empState.step='self'; render(); });
-    document.getElementById('nextBtn').addEventListener('click', submitJefe);
-    return;
-  }
-
-  if(empState.step === 'peer'){
-    const peer = peers[empState.peerIndex];
-    if(!peer){ empState.step='done'; return render(); }
-    const pr = empState.resp.peers[peer.id] || {scores:{},texts:{},done:false};
-    empState.resp.peers[peer.id] = pr;
-    const stepNum = (empState.resp.self.done?1:0) + (jefe && empState.resp.jefe.done?1:0) + empState.peerIndex + 1;
-    app.innerHTML = `
-      <div class="step-label">Paso ${stepNum} de ${totalSteps} · Compañero/a ${empState.peerIndex+1} de ${peers.length}</div>
-      <div class="track"><div class="track-fill" style="width:${(doneSteps/totalSteps*100)}%"></div></div>
-      <h1>Evaluación a ${esc(peer.name)}</h1>
-      <div class="anon-banner">🔒 Esta sección es 100% anónima: se reporta agregada junto a la de otros compañeros. Nadie puede ver tu respuesta individual.</div>
-      ${PEER_ITEMS.map(it => `
-        <div class="card">
-          <p class="q">${esc(it.text)}</p>
-          ${scaleRow(pr.scores[it.id], 'peer:'+it.id)}
-        </div>
-      `).join('')}
-      ${PEER_OPEN.map(o => `
-        <label class="field-label">${esc(o.label)}</label>
-        <textarea data-scope="peer" data-id="${o.id}" placeholder="Opcional — se reporta de forma anónima">${esc(pr.texts[o.id]||'')}</textarea>
-      `).join('')}
-      <div id="peerWarn" class="warn" style="display:none;">Respondé todas las preguntas con escala para continuar.</div>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="backBtn">Atrás</button>
-        <div class="spacer"></div>
-        <button class="btn btn-primary" id="nextBtn">${empState.peerIndex < peers.length-1 ? 'Siguiente compañero/a' : (reports.length>0 ? 'Continuar' : 'Enviar')}</button>
-      </div>
-    `;
-    wireScaleButtons();
-    wireTextareas();
-    document.getElementById('backBtn').addEventListener('click', peerBack);
-    document.getElementById('nextBtn').addEventListener('click', submitPeer);
-    return;
-  }
-
-  if(empState.step === 'reports'){
-    const rep = reports[empState.reportIndex];
-    if(!rep){ empState.step='done'; return render(); }
-    const rr = empState.resp.reports[rep.id] || {scores:{},texts:{},done:false};
-    empState.resp.reports[rep.id] = rr;
-    const stepNum = (empState.resp.self.done?1:0) + (jefe && empState.resp.jefe.done?1:0) + peers.length + empState.reportIndex + 1;
-    app.innerHTML = `
-      <div class="step-label">Paso ${stepNum} de ${totalSteps} · Reporte directo ${empState.reportIndex+1} de ${reports.length}</div>
-      <div class="track"><div class="track-fill" style="width:${(doneSteps/totalSteps*100)}%"></div></div>
-      <h1>Evaluación a ${esc(rep.name)}</h1>
-      <div class="anon-banner">🔒 Esta sección es 100% anónima: se reporta agregada junto a otras evaluaciones. Nadie puede ver tu respuesta individual.</div>
-      <div class="scale-legend">
-        <div style="font-size:11px;font-weight:800;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Escala</div>
-        ${[1,2,3,4,5].map(n=>`<div class="row"><span class="num">${n}</span>${SCALE_LABELS[n]}</div>`).join('')}
-      </div>
-      ${DOWN_SECTIONS.map(sec => `
-        <div class="section-block">
-          <div class="section-bar"></div>
-          <h2>${sec.title}</h2>
-          <p class="subtitle">${sec.subtitle}</p>
-          ${sec.items.map(it => `
-            <div class="card">
-              <p class="q">${esc(it.text)}</p>
-              ${scaleRow(rr.scores[it.id], 'report:'+it.id)}
-            </div>
-          `).join('')}
-        </div>
-      `).join('')}
-      ${DOWN_OPEN.map(o => `
-        <label class="field-label">${esc(o.label)}</label>
-        <textarea data-scope="report" data-id="${o.id}" placeholder="Opcional">${esc(rr.texts[o.id]||'')}</textarea>
-      `).join('')}
-      <div id="reportWarn" class="warn" style="display:none;">Respondé todas las preguntas con escala para continuar.</div>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="backBtn">Atrás</button>
-        <div class="spacer"></div>
-        <button class="btn btn-primary" id="nextBtn">${empState.reportIndex < reports.length-1 ? 'Siguiente reporte' : 'Enviar'}</button>
-      </div>
-    `;
-    wireScaleButtons();
-    wireTextareas();
-    document.getElementById('backBtn').addEventListener('click', reportBack);
-    document.getElementById('nextBtn').addEventListener('click', submitReport);
-    return;
-  }
+ $('#navA').style.display=ADMIN?'':'none'; $('#navE').style.display=ADMIN?'none':'';
+ $('#navE').classList.toggle('on',!ADMIN); $('#navA').classList.toggle('on',ADMIN);
+ app.className='';
+ if(ADMIN) return viewAdmin();
+ if(!me) return viewSelect();
+ if(form && sent(form.fmt+'__'+me.key+'__'+(form.target?form.target.key:''))) form=null;
+ if(form) return viewForm();
+ viewTasks();
 }
-
-function wireScaleButtons(){
-  document.querySelectorAll('.scale-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      onScaleClick(btn.dataset.group, parseInt(btn.dataset.val, 10));
-    });
-  });
+addEventListener('hashchange',()=>location.reload());
+render();
+(async()=>{
+ if(ADMIN){ try{ adminPw=sessionStorage.getItem('laugh-eval-pw') }catch(e){}; ready=true; if(adminPw){ loadAdmin() } else render();
+  setInterval(()=>{ if(adminPw&&!loading&&!document.hidden) loadAdmin() },30000); return }
+ if(code){ try{ const k=await rpc('eval26_login',{p_codigo:code}); me=byKey(k)||null; if(me) await loadMine(); }catch(e){ code=null } }
+ ready=true; render();
+})();
 }
-function wireTextareas(){
-  document.querySelectorAll('textarea[data-scope]').forEach(ta=>{
-    ta.addEventListener('input', ()=> onTextInput(ta.dataset.scope, ta.dataset.id, ta.value));
-  });
-}
-
-function onScaleClick(groupKey, value){
-  const [scope, id] = groupKey.split(':');
-  const emp = roster.employees.find(e=>e.id===empState.id);
-  if(scope==='self') empState.resp.self.scores[id] = value;
-  else if(scope==='jefe') empState.resp.jefe.scores[id] = value;
-  else if(scope==='peer'){
-    const peers = getPeers(emp);
-    const peer = peers[empState.peerIndex];
-    empState.resp.peers[peer.id].scores[id] = value;
-  }
-  else if(scope==='report'){
-    const reports = getReports(emp);
-    const rep = reports[empState.reportIndex];
-    empState.resp.reports[rep.id].scores[id] = value;
-  }
-  render();
-}
-function onTextInput(scope, id, value){
-  const emp = roster.employees.find(e=>e.id===empState.id);
-  if(scope==='self') empState.resp.self.texts[id]=value;
-  else if(scope==='jefe') empState.resp.jefe.texts[id]=value;
-  else if(scope==='peer'){
-    const peers = getPeers(emp);
-    const peer = peers[empState.peerIndex];
-    empState.resp.peers[peer.id].texts[id]=value;
-  }
-  else if(scope==='report'){
-    const reports = getReports(emp);
-    const rep = reports[empState.reportIndex];
-    empState.resp.reports[rep.id].texts[id]=value;
-  }
-}
-
-async function startAsEmployee(){
-  const sel = document.getElementById('empSelect');
-  const id = sel.value;
-  if(!id) return;
-  empState.id = id;
-  empState.resp = await loadResp(id);
-  const emp = roster.employees.find(e=>e.id===id);
-  const jefe = getJefe(emp);
-  const peers = getPeers(emp);
-  const reports = getReports(emp);
-  if(!empState.resp.self.done){ empState.step='self'; }
-  else if(jefe && !empState.resp.jefe.done){ empState.step='jefe'; }
-  else {
-    let idx = peers.findIndex(p => !(empState.resp.peers[p.id] && empState.resp.peers[p.id].done));
-    if(idx !== -1){ empState.step='peer'; empState.peerIndex=idx; }
-    else {
-      let ridx = reports.findIndex(r => !(empState.resp.reports[r.id] && empState.resp.reports[r.id].done));
-      if(ridx === -1){ empState.step='done'; }
-      else { empState.step='reports'; empState.reportIndex=ridx; }
-    }
-  }
-  render();
-}
-
-async function submitSelf(){
-  const allFilled = SELF_SECTIONS.every(sec => sec.items.every(it => empState.resp.self.scores[it.id]));
-  if(!allFilled){ document.getElementById('selfWarn').style.display='block'; return; }
-  empState.resp.self.done = true;
-  await saveResp(empState.id, empState.resp);
-  const emp = roster.employees.find(e=>e.id===empState.id);
-  const jefe = getJefe(emp);
-  const peers = getPeers(emp);
-  if(jefe) empState.step='jefe';
-  else if(peers.length>0){ empState.step='peer'; empState.peerIndex=0; }
-  else empState.step='done';
-  render();
-}
-
-async function submitJefe(){
-  const allFilled = JEFE_ITEMS.every(it => empState.resp.jefe.scores[it.id]);
-  if(!allFilled){ document.getElementById('jefeWarn').style.display='block'; return; }
-  empState.resp.jefe.done = true;
-  await saveResp(empState.id, empState.resp);
-  const emp = roster.employees.find(e=>e.id===empState.id);
-  const peers = getPeers(emp);
-  empState.step = peers.length>0 ? 'peer' : 'done';
-  empState.peerIndex = 0;
-  render();
-}
-
-async function submitPeer(){
-  const emp = roster.employees.find(e=>e.id===empState.id);
-  const peers = getPeers(emp);
-  const peer = peers[empState.peerIndex];
-  const pr = empState.resp.peers[peer.id];
-  const allFilled = PEER_ITEMS.every(it => pr.scores[it.id]);
-  if(!allFilled){ document.getElementById('peerWarn').style.display='block'; return; }
-  pr.done = true;
-  await saveResp(empState.id, empState.resp);
-  if(empState.peerIndex < peers.length-1){ empState.peerIndex++; }
-  else{
-    const reports = getReports(emp);
-    if(reports.length>0){ empState.step='reports'; empState.reportIndex=0; }
-    else{ empState.step='done'; }
-  }
-  render();
-}
-
-function peerBack(){
-  if(empState.peerIndex>0){ empState.peerIndex--; }
-  else{
-    const emp = roster.employees.find(e=>e.id===empState.id);
-    empState.step = emp.jefeId ? 'jefe' : 'self';
-  }
-  render();
-}
-
-async function submitReport(){
-  const emp = roster.employees.find(e=>e.id===empState.id);
-  const reports = getReports(emp);
-  const rep = reports[empState.reportIndex];
-  const rr = empState.resp.reports[rep.id];
-  const allFilled = DOWN_SECTIONS.every(sec => sec.items.every(it => rr.scores[it.id]));
-  if(!allFilled){ document.getElementById('reportWarn').style.display='block'; return; }
-  rr.done = true;
-  await saveResp(empState.id, empState.resp);
-  if(empState.reportIndex < reports.length-1){ empState.reportIndex++; }
-  else{ empState.step='done'; }
-  render();
-}
-
-function reportBack(){
-  if(empState.reportIndex>0){ empState.reportIndex--; }
-  else{
-    const emp = roster.employees.find(e=>e.id===empState.id);
-    const peers = getPeers(emp);
-    if(peers.length>0){ empState.step='peer'; empState.peerIndex=peers.length-1; }
-    else{ empState.step = emp.jefeId ? 'jefe' : 'self'; }
-  }
-  render();
-}
-
-boot();
 </script>
 </body>
 </html>
