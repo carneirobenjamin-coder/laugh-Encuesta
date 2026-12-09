@@ -125,7 +125,6 @@ const P = [
  ['Jochi Urdampilleta','Head of Studios','Studios',['Ninja','Juli','Alex'],['Agustín Güemes']],
  ['Agustín Güemes','Head Comerciales','Comercial',['Ninja','Juli'],['Jochi Urdampilleta']],
  ['Tomás','Head Creatividad','Creatividad',['Jochi Urdampilleta','Juli'],['Gonzalo Nardo','Wi']],
- ['Ine','Creative Strategist','Creatividad',['Tomás'],['Luqui','Juan']],
  ['Luqui','Creative Strategist','Creatividad',['Tomás'],['Juan']],
  ['Juan','Researcher','Creatividad',['Tomás'],['Luqui']],
  ['Gonzalo Nardo','Head PM','PM',['Jochi Urdampilleta'],['Tomás','Wi']],
@@ -138,14 +137,12 @@ const P = [
  ['Clemente Chadwick','Passion Teams','Passion Teams',[],[]],
  ['Bautista Ponzano','Passion Teams','Passion Teams',[],[]],
  ['Miguel de Lucio','Passion Teams','Passion Teams',[],[]],
- ['Domingo','Passion Teams','Passion Teams',[],[]],
  ['Wi','Head Arte, Diseño y AV','Arte y AV',['Jochi Urdampilleta','Juli'],['Tomás','Gonzalo Nardo']],
  ['Cata','Diseño gráfico','Arte y AV',['Wi'],['Iván','Guada Leguizamón','Albertina','Kito']],
  ['Iván','Diseño gráfico','Arte y AV',['Wi'],['Cata','Guada Leguizamón','Albertina','Kito']],
  ['Guada Leguizamón','Diseño → Brand','Arte y AV',['Wi','Juli','Jochi Urdampilleta'],['Cata','Iván','Albertina','Kito']],
  ['Albertina','Edición de video','Arte y AV',['Wi'],['Cata','Iván','Guada Leguizamón','Kito']],
  ['Kito','Edición de video','Arte y AV',['Wi'],['Cata','Iván','Guada Leguizamón','Albertina']],
- ['Julius','Comercial Global','Comercial',['Agustín Güemes'],['Facundo Daniele','Dimas Gavina','Ignacio Macintosh']],
  ['Facundo Daniele','Comercial','Comercial',['Agustín Güemes'],['Dimas Gavina','Ignacio Macintosh','Nacho Castro Arce']],
  ['Dimas Gavina','Comercial','Comercial',['Agustín Güemes'],['Facundo Daniele','Ignacio Macintosh','Nacho Castro Arce']],
  ['Ignacio Macintosh','Comercial','Comercial',['Agustín Güemes'],['Facundo Daniele','Dimas Gavina','Nacho Castro Arce']],
@@ -164,46 +161,44 @@ const ROLE_OF = {'Agustín Güemes':'com','Facundo Daniele':'com','Dimas Gavina'
  'Wi':'dis','Cata':'dis','Iván':'dis','Guada Leguizamón':'guada','Albertina':'edi','Kito':'edi'};
 const FLAGS = {   // notas internas: solo se ven en el admin
  'Guada Leguizamón':'Fila “a confirmar” en el plan.',
- 'Agustín Güemes':'Par (Juli) a confirmar.',
- 'Tomás Colombres':'Equipo de una sola persona: por regla general, ese 10% pasa a sus líderes.',
- 'Javi García Fernández':'Sin pares: por regla general su 10% pasa al líder.',
- 'Nacho Castro Arce':'Sin fila en el plan: regla general con equipo a cargo. Sin pares y con equipo de una persona, ese peso pasa al líder.'};
+ 'Tomy Núñez':'El transversal figura como “Ninja???”: a confirmar.',
+ 'Sofía Lanús':'Transversal “a definir”: por ahora no suma.',
+ 'Tomás Colombres':'Su equipo es una sola persona (Benja): ese voto no es anónimo.',
+ 'Nacho Castro Arce':'No tiene fila en el plan: solo vota a Sofía.'};
 
-/* ---------- Tabla de pesos (Plan de calibración 2026–2027) ----------
+/* ---------- Tabla de pesos (Plan de calibración 2026–2027, versión corregida) ----------
    k: lider (formato A) · pares (C1) · equipo (C2, sobre su líder) · trans (C3)
-   Si un voto no aplica o pares/equipo tienen menos de 2 votos, su peso pasa al líder. */
-const COM = ['Agustín Güemes','Facundo Daniele','Dimas Gavina','Ignacio Macintosh'];
-const FIN = ['Tomy Núñez','Juan Cruz Muñoz'];
+   Si un voto no llega, su peso pasa al líder. */
 const TOTO = ['Tomás Colombres'];
 const PMS = ['Victoria Arcasti','Cande Ize','Tomás Pereyra','Martina Iriarte'];
-const CRE = ['Ine','Luqui','Juan'];
-const ART = ['Cata','Albertina','Kito','Iván'];
-const HEADS = ['Tomás','Wi','Gonzalo Nardo'];
+const ART3 = ['Cata','Albertina','Kito'];
 const COMS = ['Facundo Daniele','Dimas Gavina','Ignacio Macintosh'];
-const PTS = ['Clemente Chadwick','Bautista Ponzano','Domingo','Miguel de Lucio'];
-const FC = ['Tomy Núñez','Juan Cruz Muñoz','Tomás Colombres'];
+const PTS = ['Clemente Chadwick','Bautista Ponzano','Miguel de Lucio'];
 const not = (arr,n)=>arr.filter(x=>x!==n);
-const L=(w,v,l)=>({k:'lider',w,v,l:l||'Líder'}), Pa=(w,v)=>({k:'pares',w,v,l:'Pares'}), Eq=(w,v,m)=>({k:'equipo',w,v,l:'Equipo',m}), Tr=(w,v,l)=>({k:'trans',w,v,l});
+const L=(w,v,l)=>({k:'lider',w,v,l:l||'Líder'}), Pa=(w,v)=>({k:'pares',w,v,l:'Pares'}), Eq=(w,v)=>({k:'equipo',w,v,l:'Equipo'}), Tr=(w,v,l)=>({k:'trans',w,v,l});
 const SCHEME = {
- 'Gonzalo Nardo':[L(50,['Jochi Urdampilleta']),Pa(10,['Tomás','Wi']),Eq(15,['Victoria Arcasti','Cande Ize','Tomás Pereyra']),Tr(15,COM,'Comercial'),Tr(10,TOTO,'Compras')],
- 'Tomás':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Wi','Gonzalo Nardo']),Eq(15,CRE),Tr(25,COM,'Comercial')],
- 'Wi':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Tomás','Gonzalo Nardo']),Eq(15,[...ART,'Guada Leguizamón']),Tr(25,COM,'Comercial')],
+ 'Gonzalo Nardo':[L(50,['Jochi Urdampilleta']),Pa(10,['Tomás','Wi']),Eq(15,['Cande Ize','Victoria Arcasti','Tomás Pereyra']),Tr(15,['Agustín Güemes'],'Comercial'),Tr(10,TOTO,'Compras')],
+ 'Tomás':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Gonzalo Nardo','Wi']),Eq(15,['Juan','Luqui']),Tr(25,['Agustín Güemes'],'Comercial')],
+ 'Wi':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Gonzalo Nardo','Tomás']),Eq(15,['Cata','Albertina','Kito','Iván']),Tr(25,['Agustín Güemes'],'Comercial')],
+ 'Victoria Arcasti':[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,'Victoria Arcasti')),Tr(15,['Facundo Daniele','Dimas Gavina'],'Comercial'),Tr(10,TOTO,'Compras')],
+ 'Cande Ize':[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,'Cande Ize')),Tr(10,['Ignacio Macintosh'],'Comercial'),Tr(15,TOTO,'Compras')],
+ 'Tomás Pereyra':[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,'Tomás Pereyra')),Tr(15,['Facundo Daniele','Dimas Gavina'],'Comercial'),Tr(10,TOTO,'Compras')],
  'Martina Iriarte':[L(65,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,not(PMS,'Martina Iriarte')),Tr(15,['Alex'],'Comercial Global'),Tr(10,TOTO,'Compras')],
- 'Jochi Urdampilleta':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomás','Gonzalo Nardo','Wi','Martina Iriarte']),Tr(15,['Agustín Güemes'],'Comercial'),Tr(10,TOTO,'Compras')],
+ 'Luqui':[L(65,['Tomás'],'Líder · Tomi'),L(15,['Juli'],'Líder · Juli'),Pa(10,['Juan']),Tr(10,['Facundo Daniele','Dimas Gavina'],'Comercial')],
+ 'Juan':[L(65,['Tomás'],'Líder · Tomi'),L(15,['Juli'],'Líder · Juli'),Pa(10,['Luqui']),Tr(10,['Facundo Daniele','Dimas Gavina'],'Comercial')],
+ 'Iván':[L(30,['Wi'],'Líder · Wi'),L(60,['Sofía Lanús'],'Líder · Chopa'),Pa(10,ART3)],
+ 'Jochi Urdampilleta':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomás','Wi','Gonzalo Nardo','Martina Iriarte']),Tr(15,['Agustín Güemes'],'Comercial'),Tr(10,TOTO,'Compras')],
  'Guada Leguizamón':[L(65,['Jochi Urdampilleta','Juli','Wi'],'Líder (compartida)'),Pa(10,['Gonzalo Nardo','Tomás']),Tr(25,TOTO,'Compras')],
- 'Agustín Güemes':[L(50,['Ninja']),Pa(10,['Juli']),Eq(15,COMS),Tr(15,['Jochi Urdampilleta',...HEADS],'Studios'),Tr(10,FIN,'Finanzas')],
- 'Julius':[L(80,['Alex']),Tr(20,['Martina Iriarte','Juli'],'Global')],
- 'Javi García Fernández':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomy Núñez','Juan Cruz Muñoz','Tomás Colombres','Benjamín Carneiro']),Tr(25,['Jochi Urdampilleta','Agustín Güemes','Nacho Castro Arce'],'Transversal')],
- 'Nacho Castro Arce':[L(60,['Ninja','Juli'],'Líder (compartida)'),Tr(25,COM,'Comercial')],
- 'Tomás Colombres':[L(45,['Javi García Fernández'],'Líder · Javi'),L(25,['Ninja'],'Líder · Ninja'),Tr(20,['Gonzalo Nardo','Jochi Urdampilleta'],'Studios')],
- 'Benjamín Carneiro':[L(50,['Tomás Colombres'],'Líder · Toto'),L(30,['Javi García Fernández'],'Líder · Javi'),Tr(20,['Jochi Urdampilleta'],'Studios')],
- 'Sofía Lanús':[L(50,['Nacho Castro Arce']),Pa(20,['Juli','Alex','Ninja']),Eq(15,['Clemente Chadwick','Bautista Ponzano','Iván']),Tr(15,COM,'Comercial')]
+ 'Agustín Güemes':[L(50,['Ninja','Juli'],'Líder (compartida)'),Pa(10,['Jochi Urdampilleta']),Eq(15,COMS),Tr(25,['Javi García Fernández'],'Transversal')],
+ 'Javi García Fernández':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomás Colombres','Tomy Núñez','Juan Cruz Muñoz','Benjamín Carneiro']),Tr(25,['Jochi Urdampilleta','Agustín Güemes'],'Transversal')],
+ 'Tomy Núñez':[L(65,['Javi García Fernández']),Pa(15,TOTO),Eq(10,['Juan Cruz Muñoz']),Tr(10,['Ninja'],'Transversal')],
+ 'Juan Cruz Muñoz':[L(50,['Javi García Fernández'],'Líder · Javi'),L(15,['Tomy Núñez'],'Líder · Tomy'),Pa(10,['Benjamín Carneiro']),Tr(25,TOTO,'Transversal')],
+ 'Tomás Colombres':[L(50,['Javi García Fernández','Ninja'],'Líder (compartida)'),Pa(10,['Tomy Núñez']),Eq(15,['Benjamín Carneiro']),Tr(25,['Gonzalo Nardo','Jochi Urdampilleta'],'Transversal')],
+ 'Benjamín Carneiro':[L(50,['Tomás Colombres'],'Líder · Toto'),L(15,['Javi García Fernández'],'Líder · Javi'),Pa(10,['Juan Cruz Muñoz']),Tr(25,['Juli','Jochi Urdampilleta'],'Transversal')],
+ 'Sofía Lanús':[L(50,['Nacho Castro Arce'],'Líder · Nacho CA'),L(30,['Juli','Alex','Ninja'],'Líder · socios'),Eq(20,['Clemente Chadwick','Miguel de Lucio','Bautista Ponzano','Iván'])]
 };
-['Victoria Arcasti','Cande Ize','Tomás Pereyra'].forEach(n=>SCHEME[n]=[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,n)),Tr(15,COM,'Comercial'),Tr(10,TOTO,'Compras')]);
-CRE.forEach(n=>SCHEME[n]=[L(65,['Tomás']),Pa(10,not(CRE,n)),Tr(25,COM,'Comercial')]);
-ART.forEach(n=>SCHEME[n]=[L(65,['Wi']),Tr(15,['Tomás','Gonzalo Nardo'],'Heads de Studios'),Pa(10,not(ART,n)),Tr(10,COM,'Comercial')]);
-COMS.forEach(n=>SCHEME[n]=[L(65,['Agustín Güemes']),Pa(10,not(COMS,n)),Tr(15,['Gonzalo Nardo','Jochi Urdampilleta'],'Studios'),Tr(10,FIN,'Finanzas')]);
-FIN.forEach(n=>SCHEME[n]=[L(65,['Javi García Fernández']),Pa(10,not(FC,n)),Tr(10,TOTO,'Compras'),Tr(15,COM,'Comercial')]);
+ART3.forEach(n=>SCHEME[n]=[L(75,['Wi']),Pa(10,not(ART3,n)),Tr(15,['Jochi Urdampilleta','Juli'],'Transversal')]);
+COMS.forEach(n=>SCHEME[n]=[L(65,['Agustín Güemes']),Pa(10,not(COMS,n)),Tr(25,n==='Ignacio Macintosh'?['Gonzalo Nardo','Cande Ize']:['Gonzalo Nardo','Victoria Arcasti'],'Studios')]);
 PTS.forEach(n=>SCHEME[n]=[L(75,['Sofía Lanús']),Pa(15,not(PTS,n)),Tr(10,['Iván'],'Iván (Arte)')]);
 const SOCIOS = ['Ninja','Juli','Alex'];
 const FMT = {lider:'A',pares:'C1',equipo:'C2',trans:'C3'};
@@ -350,7 +345,7 @@ function viewSelect(){
  };
 }
 function viewTasks(){
- const rk=ROLE_OF[me.name]||'resto', socio=SOCIOS.includes(me.name), mine=votesOf(me.name), sc=SCHEME[me.name];
+ const rk=ROLE_OF[me.name]||'resto', socio=!SCHEME[me.name], mine=votesOf(me.name), sc=SCHEME[me.name];
  const nD=Object.values(myItems).filter(r=>r.fmt==='D'&&r.evaluador===me.key).length;
  const t = (id,l,h,p,fmt,tg,cl)=>{const ok=sent(id);return `<div class="card task ${ok?'locked':''}" data-fmt="${fmt}" data-tg="${tg||''}" data-cl="${esc(cl||'')}" data-lock="${ok?1:''}"><span class="ltr">${l}</span><div class="sp"><h3>${esc(h)}</h3><p>${esc(ok?'Ya lo enviaste. No se puede volver a completar.':p)}</p></div>${ok?'<span class="pill ok">Enviado</span>':'<span class="pill">Pendiente</span>'}</div>`};
  const TXT={A:['A','Evaluar a ','Evaluación completa: nivel por aspecto, ejemplos y cierre'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo: tu líder no ve quién votó'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
@@ -478,7 +473,7 @@ function compute(p){
   const fmt=FMT[c.k];
   const votes=fmt==='C2' ? rows.filter(r=>r.fmt==='C2'&&r.evaluado===p.key) : c.v.map(n=>{const vp=byName(n);return vp&&rows.find(r=>r.fmt===fmt&&r.evaluado===p.key&&r.evaluador===vp.key)}).filter(Boolean);
   const valid=votes.filter(r=>!r.skip);
-  const min=c.k==='lider'?c.v.length:((c.k==='pares'||c.k==='equipo')?(c.m||2):1);
+  const min=c.k==='lider'?c.v.length:1;
   const val= c.k==='lider' ? (valid.length?mean(Object.values(avgLv(valid))):null) : mean(valid.map(voteAvg));
   const ok = val!=null && valid.length>=min;
   return {...c,fmt,votes,valid,min,val,ok};
@@ -501,14 +496,14 @@ function viewAdmin(){
   $('#af').onsubmit=e=>{e.preventDefault();adminPw=$('#pw').value;try{sessionStorage.setItem('laugh-eval-pw',adminPw)}catch(_){};adminErr='';app.innerHTML='<p class="sub">Cargando…</p>';loadAdmin()};
   return;
  }
- const data=P.filter(p=>!SOCIOS.includes(p.name)).map(p=>compute(p)||{p,comps:null,fin:null,B:rows.find(r=>r.fmt==='B'&&r.evaluado===p.key)});
+ const data=P.filter(p=>SCHEME[p.name]).map(p=>compute(p)||{p,comps:null,fin:null,B:rows.find(r=>r.fmt==='B'&&r.evaluado===p.key)});
  const ev=data.filter(x=>x.comps), closed=ev.filter(x=>x.fin!=null);
  const dist=BANDS.map(b=>[b,closed.filter(x=>band(x.fin)===b).length]);
  app.className='wide';
  app.innerHTML = `<h1 class="title">Panel de calibración</h1>
  <div class="row" style="margin-bottom:6px"><span class="sp"></span><button class="btn gho" id="codes">Códigos de acceso</button><button class="btn gho" id="ref">${loading?'Actualizando…':'Actualizar'}</button><button class="btn gho" id="out">Salir</button></div>
  <div id="codesBox"></div>
- <p class="sub">Se actualiza cada 30 segundos. Cada persona se calcula con su fila de la tabla de pesos del plan. Si un voto no aplica, o si pares o equipo tienen menos de dos votos, su peso pasa al líder.</p>
+ <p class="sub">Se actualiza cada 30 segundos. Cada persona se calcula con su fila de la tabla de pesos del plan. Si un voto no llega, su peso pasa al líder.</p>
  ${adminErr?`<div class="warn">${esc(adminErr)}</div>`:''}
  <div class="stats">
   <div class="stat"><b>${data.filter(x=>x.B).length}/${data.length}</b><span>autoevaluaciones</span><div class="bar"><i style="width:${data.filter(x=>x.B).length/data.length*100}%"></i></div></div>
