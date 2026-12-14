@@ -118,39 +118,39 @@ const FREQ = ['Siempre','A veces','Pocas veces'];
 
 /* ---------- Plantel: Plan de calibración 2026-2027 ---------- */
 const P = [
- ['Ninja','CEO','Dirección',[],['Juli','Alex','Javi García Fernández']],
- ['Juli','CCO','Dirección',[],['Ninja','Alex','Javi García Fernández']],
- ['Alex','CCS','Dirección',[],['Ninja','Juli','Javi García Fernández']],
- ['Javi García Fernández','CFO','Dirección',[],['Ninja','Juli','Alex']],
- ['Jochi Urdampilleta','Head of Studios','Studios',['Ninja','Juli','Alex'],['Agustín Güemes']],
- ['Agustín Güemes','Head Comerciales','Comercial',['Ninja','Juli'],['Jochi Urdampilleta']],
- ['Tomás','Head Creatividad','Creatividad',['Jochi Urdampilleta','Juli'],['Gonzalo Nardo','Wi']],
- ['Luqui','Creative Strategist','Creatividad',['Tomás'],['Juan']],
- ['Juan','Researcher','Creatividad',['Tomás'],['Luqui']],
- ['Gonzalo Nardo','Head PM','PM',['Jochi Urdampilleta'],['Tomás','Wi']],
- ['Martina Iriarte','PM Global','PM',['Jochi Urdampilleta','Juli','Alex'],['Cande Ize','Tomás Pereyra','Victoria Arcasti']],
- ['Cande Ize','PM México','PM',['Gonzalo Nardo'],['Tomás Pereyra','Victoria Arcasti']],
- ['Tomás Pereyra','PM Coberturas','PM',['Gonzalo Nardo'],['Martina Iriarte','Cande Ize','Victoria Arcasti']],
- ['Victoria Arcasti','PM','PM',['Gonzalo Nardo'],['Martina Iriarte','Cande Ize','Tomás Pereyra']],
- ['Nacho Castro Arce','Head Passion Teams','Passion Teams',[],[]],
- ['Sofía Lanús','PM Passion Teams','Passion Teams',[],[]],
- ['Clemente Chadwick','Passion Teams','Passion Teams',[],[]],
- ['Bautista Ponzano','Passion Teams','Passion Teams',[],[]],
- ['Miguel de Lucio','Passion Teams','Passion Teams',[],[]],
- ['Wi','Head Arte, Diseño y AV','Arte y AV',['Jochi Urdampilleta','Juli'],['Tomás','Gonzalo Nardo']],
- ['Cata','Diseño gráfico','Arte y AV',['Wi'],['Iván','Guada Leguizamón','Albertina','Kito']],
- ['Iván','Diseño gráfico','Arte y AV',['Wi'],['Cata','Guada Leguizamón','Albertina','Kito']],
- ['Guada Leguizamón','Diseño → Brand','Arte y AV',['Wi','Juli','Jochi Urdampilleta'],['Cata','Iván','Albertina','Kito']],
- ['Albertina','Edición de video','Arte y AV',['Wi'],['Cata','Iván','Guada Leguizamón','Kito']],
- ['Kito','Edición de video','Arte y AV',['Wi'],['Cata','Iván','Guada Leguizamón','Albertina']],
- ['Facundo Daniele','Comercial','Comercial',['Agustín Güemes'],['Dimas Gavina','Ignacio Macintosh','Nacho Castro Arce']],
- ['Dimas Gavina','Comercial','Comercial',['Agustín Güemes'],['Facundo Daniele','Ignacio Macintosh','Nacho Castro Arce']],
- ['Ignacio Macintosh','Comercial','Comercial',['Agustín Güemes'],['Facundo Daniele','Dimas Gavina','Nacho Castro Arce']],
- ['Tomy Núñez','Finanzas','Finanzas',['Javi García Fernández'],[]],
- ['Juan Cruz Muñoz','Finanzas','Finanzas',['Javi García Fernández'],['Tomy Núñez']],
- ['Tomás Colombres','Compras','Compras',['Javi García Fernández'],[]],
- ['Benjamín Carneiro','Compras','Compras',['Javi García Fernández','Tomás Colombres'],['Tomás Colombres']]
-].map(([name,puesto,team,jefes,pares])=>({name,puesto,team,jefes,pares,key:name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
+ ['Ninja','CEO','Dirección'],
+ ['Juli','CCO','Dirección'],
+ ['Alex','CCS','Dirección'],
+ ['Javi García Fernández','CFO','Dirección'],
+ ['Jochi Urdampilleta','Head of Studios','Studios'],
+ ['Agustín Güemes','Head Comerciales','Comercial'],
+ ['Tomás','Head Creatividad','Creatividad'],
+ ['Luqui','Creative Strategist','Creatividad'],
+ ['Juan','Researcher','Creatividad'],
+ ['Gonzalo Nardo','Head PM','PM'],
+ ['Martina Iriarte','PM Global','PM'],
+ ['Cande Ize','PM México','PM'],
+ ['Tomás Pereyra','PM Coberturas','PM'],
+ ['Victoria Arcasti','PM','PM'],
+ ['Nacho Castro Arce','Head Passion Teams','Passion Teams'],
+ ['Sofía Lanús','PM Passion Teams','Passion Teams'],
+ ['Clemente Chadwick','Passion Teams','Passion Teams'],
+ ['Bautista Ponzano','Passion Teams','Passion Teams'],
+ ['Miguel de Lucio','Passion Teams','Passion Teams'],
+ ['Wi','Head Arte, Diseño y AV','Arte y AV'],
+ ['Cata','Diseño gráfico','Arte y AV'],
+ ['Iván','Diseño gráfico','Arte y AV'],
+ ['Guada Leguizamón','Diseño → Brand','Arte y AV'],
+ ['Albertina','Edición de video','Arte y AV'],
+ ['Kito','Edición de video','Arte y AV'],
+ ['Facundo Daniele','Comercial','Comercial'],
+ ['Dimas Gavina','Comercial','Comercial'],
+ ['Ignacio Macintosh','Comercial','Comercial'],
+ ['Tomy Núñez','Finanzas','Finanzas'],
+ ['Juan Cruz Muñoz','Finanzas','Finanzas'],
+ ['Tomás Colombres','Compras','Compras'],
+ ['Benjamín Carneiro','Compras','Compras']
+].map(([name,puesto,team])=>({name,puesto,team,key:name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
 
 /* rol de preguntas por persona; el resto usa los aspectos comunes hasta que estén sus preguntas */
 const ROLE_OF = {'Agustín Güemes':'com','Facundo Daniele':'com','Dimas Gavina':'com','Ignacio Macintosh':'com','Julius':'com',
@@ -159,56 +159,10 @@ const ROLE_OF = {'Agustín Güemes':'com','Facundo Daniele':'com','Dimas Gavina'
  'Tomás':'cs','Ine':'cs','Luqui':'cs','Juan':'est',
  'Gonzalo Nardo':'pm','Martina Iriarte':'pm','Cande Ize':'pm','Tomás Pereyra':'pm','Victoria Arcasti':'pm',
  'Wi':'dis','Cata':'dis','Iván':'dis','Guada Leguizamón':'guada','Albertina':'edi','Kito':'edi'};
-const FLAGS = {   // notas internas: solo se ven en el admin
- 'Guada Leguizamón':'Fila “a confirmar” en el plan.',
- 'Tomy Núñez':'El transversal figura como “Ninja???”: a confirmar.',
- 'Sofía Lanús':'Transversal “a definir”: por ahora no suma.',
- 'Tomás Colombres':'Su equipo es una sola persona (Benja): ese voto no es anónimo.',
- 'Nacho Castro Arce':'No tiene fila en el plan: solo vota a Sofía.'};
-
-/* ---------- Tabla de pesos (Plan de calibración 2026–2027, versión corregida) ----------
-   k: lider (formato A) · pares (C1) · equipo (C2, sobre su líder) · trans (C3)
-   Si un voto no llega, su peso pasa al líder. */
-const TOTO = ['Tomás Colombres'];
-const PMS = ['Victoria Arcasti','Cande Ize','Tomás Pereyra','Martina Iriarte'];
-const ART3 = ['Cata','Albertina','Kito'];
-const COMS = ['Facundo Daniele','Dimas Gavina','Ignacio Macintosh'];
-const PTS = ['Clemente Chadwick','Bautista Ponzano','Miguel de Lucio'];
-const not = (arr,n)=>arr.filter(x=>x!==n);
-const L=(w,v,l)=>({k:'lider',w,v,l:l||'Líder'}), Pa=(w,v)=>({k:'pares',w,v,l:'Pares'}), Eq=(w,v)=>({k:'equipo',w,v,l:'Equipo'}), Tr=(w,v,l)=>({k:'trans',w,v,l});
-const SCHEME = {
- 'Gonzalo Nardo':[L(50,['Jochi Urdampilleta']),Pa(10,['Tomás','Wi']),Eq(15,['Cande Ize','Victoria Arcasti','Tomás Pereyra']),Tr(15,['Agustín Güemes'],'Comercial'),Tr(10,TOTO,'Compras')],
- 'Tomás':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Gonzalo Nardo','Wi']),Eq(15,['Juan','Luqui']),Tr(25,['Agustín Güemes'],'Comercial')],
- 'Wi':[L(50,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,['Gonzalo Nardo','Tomás']),Eq(15,['Cata','Albertina','Kito','Iván']),Tr(25,['Agustín Güemes'],'Comercial')],
- 'Victoria Arcasti':[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,'Victoria Arcasti')),Tr(15,['Facundo Daniele','Dimas Gavina'],'Comercial'),Tr(10,TOTO,'Compras')],
- 'Cande Ize':[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,'Cande Ize')),Tr(10,['Ignacio Macintosh'],'Comercial'),Tr(15,TOTO,'Compras')],
- 'Tomás Pereyra':[L(65,['Gonzalo Nardo']),Pa(10,not(PMS,'Tomás Pereyra')),Tr(15,['Facundo Daniele','Dimas Gavina'],'Comercial'),Tr(10,TOTO,'Compras')],
- 'Martina Iriarte':[L(65,['Jochi Urdampilleta','Juli'],'Líder (compartida)'),Pa(10,not(PMS,'Martina Iriarte')),Tr(15,['Alex'],'Comercial Global'),Tr(10,TOTO,'Compras')],
- 'Luqui':[L(65,['Tomás'],'Líder · Tomi'),L(15,['Juli'],'Líder · Juli'),Pa(10,['Juan']),Tr(10,['Facundo Daniele','Dimas Gavina'],'Comercial')],
- 'Juan':[L(65,['Tomás'],'Líder · Tomi'),L(15,['Juli'],'Líder · Juli'),Pa(10,['Luqui']),Tr(10,['Facundo Daniele','Dimas Gavina'],'Comercial')],
- 'Iván':[L(30,['Wi'],'Líder · Wi'),L(60,['Sofía Lanús'],'Líder · Chopa'),Pa(10,ART3)],
- 'Jochi Urdampilleta':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomás','Wi','Gonzalo Nardo','Martina Iriarte']),Tr(15,['Agustín Güemes'],'Comercial'),Tr(10,TOTO,'Compras')],
- 'Guada Leguizamón':[L(65,['Jochi Urdampilleta','Juli','Wi'],'Líder (compartida)'),Pa(10,['Gonzalo Nardo','Tomás']),Tr(25,TOTO,'Compras')],
- 'Agustín Güemes':[L(50,['Ninja','Juli'],'Líder (compartida)'),Pa(10,['Jochi Urdampilleta']),Eq(15,COMS),Tr(25,['Javi García Fernández'],'Transversal')],
- 'Javi García Fernández':[L(60,['Ninja','Juli','Alex'],'Líder (socios)'),Eq(15,['Tomás Colombres','Tomy Núñez','Juan Cruz Muñoz','Benjamín Carneiro']),Tr(25,['Jochi Urdampilleta','Agustín Güemes'],'Transversal')],
- 'Tomy Núñez':[L(65,['Javi García Fernández']),Pa(15,TOTO),Eq(10,['Juan Cruz Muñoz']),Tr(10,['Ninja'],'Transversal')],
- 'Juan Cruz Muñoz':[L(50,['Javi García Fernández'],'Líder · Javi'),L(15,['Tomy Núñez'],'Líder · Tomy'),Pa(10,['Benjamín Carneiro']),Tr(25,TOTO,'Transversal')],
- 'Tomás Colombres':[L(50,['Javi García Fernández','Ninja'],'Líder (compartida)'),Pa(10,['Tomy Núñez']),Eq(15,['Benjamín Carneiro']),Tr(25,['Gonzalo Nardo','Jochi Urdampilleta'],'Transversal')],
- 'Benjamín Carneiro':[L(50,['Tomás Colombres'],'Líder · Toto'),L(15,['Javi García Fernández'],'Líder · Javi'),Pa(10,['Juan Cruz Muñoz']),Tr(25,['Juli','Jochi Urdampilleta'],'Transversal')],
- 'Sofía Lanús':[L(50,['Nacho Castro Arce'],'Líder · Nacho CA'),L(30,['Juli','Alex','Ninja'],'Líder · socios'),Eq(20,['Clemente Chadwick','Miguel de Lucio','Bautista Ponzano','Iván'])]
-};
-ART3.forEach(n=>SCHEME[n]=[L(75,['Wi']),Pa(10,not(ART3,n)),Tr(15,['Jochi Urdampilleta','Juli'],'Transversal')]);
-COMS.forEach(n=>SCHEME[n]=[L(65,['Agustín Güemes']),Pa(10,not(COMS,n)),Tr(25,n==='Ignacio Macintosh'?['Gonzalo Nardo','Cande Ize']:['Gonzalo Nardo','Victoria Arcasti'],'Studios')]);
-PTS.forEach(n=>SCHEME[n]=[L(75,['Sofía Lanús']),Pa(15,not(PTS,n)),Tr(10,['Iván'],'Iván (Arte)')]);
-const SOCIOS = ['Ninja','Juli','Alex'];
+// Los pesos, quién vota a quién y las notas internas viven en Supabase:
+// el empleado recibe solo sus tareas y el admin recibe la tabla con la contraseña.
 const FMT = {lider:'A',pares:'C1',equipo:'C2',trans:'C3'};
-P.forEach(p=>{ const sc=SCHEME[p.name]||[]; p.jefes=[...new Set(sc.filter(c=>c.k==='lider').flatMap(c=>c.v))]; p.pares=[...new Set(sc.filter(c=>c.k==='pares').flatMap(c=>c.v))] });
-/* qué tiene que votar cada persona */
-function votesOf(name){
- const out=[];
- Object.entries(SCHEME).forEach(([target,sc])=>sc.forEach(c=>{ if(c.v.includes(name)) out.push({fmt:FMT[c.k], target, comp:c}) }));
- const seen=new Set(); return out.filter(t=>{const id=t.fmt+t.target; if(seen.has(id)) return false; seen.add(id); return true});
-}
+let SCHEME = {}, FLAGS = {}, myTasks = [];
 const HEAD_OF = {'Tomás':'creat','Gonzalo Nardo':'pmh','Wi':'arte','Agustín Güemes':'agus','Javi García Fernández':'javi','Tomás Colombres':'tcol','Nacho Castro Arce':'pt','Sofía Lanús':'pt'};
 const EXTRA = {
  'Julius':'¿Cómo coordinó con Martu y el equipo Global?',
@@ -307,10 +261,9 @@ const $ = s=>document.querySelector(s);
 const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byKey = k=>P.find(p=>p.key===k);
 const byName = n=>P.find(p=>p.name===n);
-const reportsOf = p=>P.filter(x=>x.jefes.includes(p.name));
 const app = $('#app');
 const ADMIN = location.pathname.replace(/\/+$/,'')==='/admin' || location.hash==='#admin';
-let ready=false, code=null, adminPw=null, codesUsed={};
+let MODO='codigo', ready=false, code=null, adminPw=null, codesUsed={};
 let myItems={};     // ids que esta persona ya envió
 const sent = id=>!!myItems[id];
 async function rpc(fn,args){
@@ -319,9 +272,9 @@ async function rpc(fn,args){
  if(!r.ok) throw {code:(j&&(j.message||j.code))||('http_'+r.status)};
  return j;
 }
-const ERR={codigo_invalido:'Ese código no existe. Revisalo o pedile uno nuevo a RRHH.',ya_enviado:'Esto ya lo enviaste y no se puede repetir.',no_corresponde:'Este voto no te corresponde según el plan.',clave_invalida:'Contraseña incorrecta.'};
+const ERR={modo_codigo:'El ingreso por nombre está desactivado: usá tu código.',codigo_invalido:'Ese código no existe. Revisalo o pedile uno nuevo a RRHH.',ya_enviado:'Esto ya lo enviaste y no se puede repetir.',no_corresponde:'Este voto no te corresponde según el plan.',clave_invalida:'Contraseña incorrecta.'};
 const errTxt=e=>ERR[e&&e.code]||'No se pudo conectar. Probá de nuevo en un rato.';
-async function loadMine(){ const ids=await rpc('eval26_mis_votos',{p_codigo:code}); myItems={}; (ids||[]).forEach(i=>myItems[i]=1) }
+async function loadMine(){ const [ids,tk]=await Promise.all([rpc('eval26_mis_votos',{p_codigo:code}),rpc('eval26_mis_tareas',{p_codigo:code})]); myItems={}; (ids||[]).forEach(i=>myItems[i]=1); myTasks=(tk||[]).filter(t=>byKey(t.evaluado)) }
 
 /* ---------- Estado ---------- */
 let me = null;        // persona que responde
@@ -329,8 +282,24 @@ let form = null;      // {fmt, target, data}
 try{ code=sessionStorage.getItem('laugh-eval-code') }catch(e){}
 
 /* ---------- Vista: encuesta ---------- */
+async function enter(c){
+ const k=await rpc('eval26_login',{p_codigo:c}); if(!k||!byKey(k)) throw {code:'codigo_invalido'};
+ code=c; me=byKey(k); try{sessionStorage.setItem('laugh-eval-code',c)}catch(e){}; await loadMine(); render();
+}
 function viewSelect(){
  if(!ready){ app.innerHTML=`<p class="sub">Cargando…</p>`; return }
+ if(MODO==='demo'){
+  app.innerHTML = `<h1 class="title">Evaluación de desempeño 2026</h1>
+  <p class="sub">Elegí tu nombre para empezar.</p>
+  <select id="who"><option value="">Seleccioná tu nombre…</option>${P.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.key}">${esc(p.name)} · ${esc(p.puesto)}</option>`).join('')}</select>
+  <div id="msg"></div>
+  <div class="row" style="margin-top:16px"><span class="sp"></span><button class="btn pri" id="go" disabled>Entrar</button></div>`;
+  $('#who').onchange=()=>{$('#go').disabled=!$('#who').value};
+  $('#go').onclick=async()=>{ const b=$('#go'); b.disabled=true; b.textContent='Entrando…';
+   try{ const c=await rpc('eval26_codigo_demo',{p_key:$('#who').value}); await enter(c) }
+   catch(err){ b.disabled=false; b.textContent='Entrar'; $('#msg').innerHTML=`<div class="warn">${esc(errTxt(err))}</div>` } };
+  return;
+ }
  app.innerHTML = `<h1 class="title">Evaluación de desempeño 2026</h1>
  <p class="sub">Ingresá tu código personal. Te lo pasa RRHH y es solo tuyo: no lo compartas.</p>
  <form id="lf"><input type="text" id="cd" autocomplete="off" autocapitalize="characters" placeholder="Tu código" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700">
@@ -339,25 +308,22 @@ function viewSelect(){
  $('#lf').onsubmit=async e=>{ e.preventDefault();
   const c=$('#cd').value.trim().toUpperCase(); if(!c) return;
   const b=$('#go'); b.disabled=true; b.textContent='Entrando…';
-  try{ const k=await rpc('eval26_login',{p_codigo:c}); if(!k||!byKey(k)) throw {code:'codigo_invalido'};
-   code=c; me=byKey(k); try{sessionStorage.setItem('laugh-eval-code',c)}catch(e){}; await loadMine(); render() }
+  try{ await enter(c) }
   catch(err){ b.disabled=false; b.textContent='Entrar'; $('#msg').innerHTML=`<div class="warn">${esc(errTxt(err))}</div>` }
  };
 }
 function viewTasks(){
- const rk=ROLE_OF[me.name]||'resto', socio=!SCHEME[me.name], mine=votesOf(me.name), sc=SCHEME[me.name];
- const nD=Object.values(myItems).filter(r=>r.fmt==='D'&&r.evaluador===me.key).length;
+ const rk=ROLE_OF[me.name]||'resto', socio=!myTasks.some(t=>t.fmt==='B'), mine=myTasks.filter(t=>t.fmt!=='B');
  const t = (id,l,h,p,fmt,tg,cl)=>{const ok=sent(id);return `<div class="card task ${ok?'locked':''}" data-fmt="${fmt}" data-tg="${tg||''}" data-cl="${esc(cl||'')}" data-lock="${ok?1:''}"><span class="ltr">${l}</span><div class="sp"><h3>${esc(h)}</h3><p>${esc(ok?'Ya lo enviaste. No se puede volver a completar.':p)}</p></div>${ok?'<span class="pill ok">Enviado</span>':'<span class="pill">Pendiente</span>'}</div>`};
  const TXT={A:['A','Evaluar a ','Evaluación completa: nivel por aspecto, ejemplos y cierre'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo: tu líder no ve quién votó'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
  const order={A:0,C2:1,C1:2,C3:3};
- const pend=mine.filter(v=>!sent(v.fmt+'__'+me.key+'__'+byName(v.target).key)).length+(socio||sent('B__'+me.key+'__'+me.key)?0:1);
+ const pend=mine.filter(v=>!sent(v.fmt+'__'+me.key+'__'+v.evaluado)).length+(socio||sent('B__'+me.key+'__'+me.key)?0:1);
  app.innerHTML = `<div class="row"><h1 class="title sp">Hola, ${esc(me.name.split(' ')[0])}</h1><button class="btn gho" id="chg">Salir</button></div>
  <p class="sub">${esc(me.puesto)} · ${esc(me.team)}${socio?'':' · Preguntas de: '+esc(ROLES[rk].t)} · ${pend?pend+' pendiente'+(pend>1?'s':''):'Completaste todo ✓'}</p>
 
  ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Tus aspectos, en primera persona, más qué necesitás de Laugh','B',me.key)}
- ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byName(v.target),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.fmt==='C3'?'Voto '+v.comp.l+': ':x[1])+tg.name,x[2],v.fmt,tg.key,v.comp.l)}).join('')}
- ${t('D-any','D','Input transversal (opcional, sin puntaje)','Para cualquier persona de otra área con la que trabajaste'+(nD?' · ya enviaste '+nD:''),'D','')}`;
- $('#chg').onclick=()=>{me=null;code=null;myItems={};try{sessionStorage.removeItem('laugh-eval-code')}catch(e){};render()};
+ ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.fmt==='C3'?'Voto '+(v.etiqueta||'transversal')+': ':x[1])+tg.name,x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
+ $('#chg').onclick=()=>{me=null;code=null;myItems={};myTasks=[];try{sessionStorage.removeItem('laugh-eval-code')}catch(e){};render()};
  app.querySelectorAll('.task').forEach(el=>el.onclick=()=>{ if(el.dataset.lock) return; openForm(el.dataset.fmt, el.dataset.tg, el.dataset.cl) });
 }
 function openForm(fmt, tgKey, cl){
@@ -400,7 +366,7 @@ function qBlock(q){
 }
 function viewC(){
  const {fmt}=form, def=CQ[fmt], g=GROUP(me);
- const others = P.filter(p=>GROUP(p)!==g && !SOCIOS.includes(p.name) && p.name!==me.name).sort((a,b)=>a.name.localeCompare(b.name));
+ const others = P.filter(p=>GROUP(p)!==g && p.team!=='Dirección' && p.name!==me.name).sort((a,b)=>a.name.localeCompare(b.name));
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
  <h1 class="title" style="margin-top:16px">${fmt==='C3'?'Voto '+esc(form.cl||'transversal'):esc(def.t)}${form.target&&fmt!=='D'?': '+esc(form.target.name):''}</h1>
  <p class="sub">${fmt==='D'?'No elegís niveles: tus respuestas son evidencia para su líder.':'Elegí un nivel en cada pregunta. Tu voto es el promedio de esos niveles.'}${fmt==='C3'&&VOTA_TRANSV[g]?' Desde '+esc(g)+' votás por '+esc(VOTA_TRANSV[g])+'.':''}</p>
@@ -455,6 +421,7 @@ let rows=[], adminErr='', sel=null, codes=null, loading=false;
 async function loadAdmin(){
  loading=true;
  try{ const d=await rpc('eval26_admin',{p_clave:adminPw});
+  SCHEME=d.scheme||{}; FLAGS=d.flags||{};
   rows=(d.votos||[]).map(v=>({fmt:v.fmt,evaluador:v.evaluador,evaluado:v.evaluado,enviado:v.enviado,...(v.data||{})}));
   codesUsed={}; (d.personas||[]).forEach(p=>codesUsed[p.key]=p.ingreso); adminErr='';
  }catch(e){ adminErr=errTxt(e); if(e&&e.code==='clave_invalida'){ adminPw=null; try{sessionStorage.removeItem('laugh-eval-pw')}catch(_){}} }
@@ -583,6 +550,7 @@ render();
 (async()=>{
  if(ADMIN){ try{ adminPw=sessionStorage.getItem('laugh-eval-pw') }catch(e){}; ready=true; if(adminPw){ loadAdmin() } else render();
   setInterval(()=>{ if(adminPw&&!loading&&!document.hidden) loadAdmin() },30000); return }
+ try{ MODO=(await rpc('eval26_modo',{}))||'codigo' }catch(e){ MODO='codigo' }
  if(code){ try{ const k=await rpc('eval26_login',{p_codigo:code}); me=byKey(k)||null; if(me) await loadMine(); }catch(e){ code=null } }
  ready=true; render();
 })();
