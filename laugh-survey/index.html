@@ -105,6 +105,7 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--sf2)}
 .cmp div{padding:9px 10px;border-top:1px solid var(--ln);font-size:14px}
 .cmp .h{font-size:12px;color:var(--mut);border-top:0}
 .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;font-size:14px}.map span{display:block;font-size:12px;color:var(--mut)}
+.sumrow{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(60px,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);font-size:14px}.sumrow:first-child{border-top:0}.sumrow .bar{margin:0}
 .quote{border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:8px 0;font-size:14px;white-space:pre-wrap}
 </style>
 
@@ -153,9 +154,9 @@ const P = [
 ].map(([name,puesto,team])=>({name,puesto,team,key:name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
 
 /* rol de preguntas por persona; el resto usa los aspectos comunes hasta que estén sus preguntas */
-const ROLE_OF = {'Agustín Güemes':'com','Facundo Daniele':'com','Dimas Gavina':'com','Ignacio Macintosh':'com','Julius':'com',
- 'Tomy Núñez':'fin','Juan Cruz Muñoz':'fin','Tomás Colombres':'comp','Benjamín Carneiro':'comp',
- 'Sofía Lanús':'pt','Clemente Chadwick':'pt','Bautista Ponzano':'pt','Miguel de Lucio':'pt','Domingo':'pt','Nacho Castro Arce':'pt',
+const ROLE_OF = {'Agustín Güemes':'head','Javi García Fernández':'head','Jochi Urdampilleta':'head','Facundo Daniele':'com','Dimas Gavina':'com','Ignacio Macintosh':'com','Julius':'com',
+ 'Tomy Núñez':'fin','Juan Cruz Muñoz':'fin','Tomás Colombres':'head','Benjamín Carneiro':'comp',
+ 'Sofía Lanús':'head','Clemente Chadwick':'pt','Bautista Ponzano':'pt','Miguel de Lucio':'pt','Domingo':'pt','Nacho Castro Arce':'pt',
  'Tomás':'cs','Ine':'cs','Luqui':'cs','Juan':'est',
  'Gonzalo Nardo':'pm','Martina Iriarte':'pm','Cande Ize':'pm','Tomás Pereyra':'pm','Victoria Arcasti':'pm',
  'Wi':'dis','Cata':'dis','Iván':'dis','Guada Leguizamón':'guada','Albertina':'edi','Kito':'edi'};
@@ -179,50 +180,68 @@ const COMMON = {
 };
 const ROLES = {
  cs:{t:'Creatividad · Creative Strategist',prof:[
-  {q:'¿Entregó las propuestas en fecha?',d:'% de entregas en fecha (Trello)',m:'95% o más'},
-  {q:'¿Cuántas rondas de rework tuvo antes de mostrar a PM y comercial?',d:'Rondas internas por propuesta',m:'1 como máximo'},
-  {q:'¿Cómo convirtieron los briefs formales donde fue owner?',d:'Conversión de pitches con owner (Trello)',m:'65% o más'},
-  {q:'¿Llega al deadline con la tarea hecha y revisada, o al límite?',d:'Ejemplos de entregas',m:'Sin entregas al límite recurrentes'},
-  {q:'¿Cómo se calificó el resultado creativo de sus proyectos?',d:'Calificación trimestral',m:'A definir'}],
-  proa:[{q:'¿Propuso ideas o mejoras al proceso creativo sin que se las pidieran?',d:'Ejemplos',m:'Al menos 2 en el año'},{q:'¿Incorporó nuevas herramientas, por ejemplo IA?',d:'Ejemplos'}]},
+  {q:'¿Entregó las propuestas en fecha?'},
+  {q:'¿Cuántas rondas de rework tuvo antes de mostrar a PM y comercial?'},
+  {q:'¿Cómo convirtieron los briefs formales donde fue owner?'},
+  {q:'¿Llega al deadline con la tarea hecha y revisada, o al límite?'},
+  {q:'¿Cómo se calificó el resultado creativo de sus proyectos?'}],
+  proa:[{q:'¿Propuso ideas o mejoras al proceso creativo sin que se las pidieran?'},{q:'¿Incorporó nuevas herramientas, por ejemplo IA?'}]},
  est:{t:'Creatividad · Estrategia',prof:[
-  {q:'¿Entregó en fecha?',d:'% de entregas en fecha',m:'95% o más'},
-  {q:'¿Qué aporte estratégico hizo a las propuestas? ¿Sus insights llegaron a la idea final?',d:'Propuestas del año',m:'A definir'},
-  {q:'¿Cómo convirtieron los pitches donde participó?',d:'Conversión (Trello)',m:'A definir'},
-  {q:'¿Qué dicen los creativos sobre la utilidad de su trabajo?',d:'Input transversal'}],
-  proa:[{q:'¿Compartió tendencias o insights sin que se los pidieran? ¿Sumó nuevas fuentes o herramientas?',d:'Ejemplos',m:'Al menos 2 en el año'}]},
+  {q:'¿Entregó en fecha?'},
+  {q:'¿Qué aporte estratégico hizo a las propuestas? ¿Sus insights llegaron a la idea final?'},
+  {q:'¿Cómo convirtieron los pitches donde participó?'},
+  {q:'¿Qué dicen los creativos sobre la utilidad de su trabajo?'}],
+  proa:[{q:'¿Compartió tendencias o insights sin que se los pidieran? ¿Sumó nuevas fuentes o herramientas?'}]},
  pm:{t:'Project Management',prof:[
-  {q:'¿Cumplió los timings en pre, pro y post, de cara al cliente y puertas adentro?',d:'Hitos en fecha (cronogramas)',m:'95% o más'},
-  {q:'¿Cumplió el margen esperado? ¿Cerró acuerdos sin asumir extras in-house?',d:'Archivos de márgenes',m:'95% o más de los proyectos'},
-  {q:'¿Hizo los cierres de costos y reportes de cierre a tiempo?',d:'Fecha de cierre vs. entrega final',m:'15 días hábiles como máximo'},
-  {q:'¿Completó la planilla de feedback de post y documentó allí todos los cambios en los cortes?',d:'Planilla de post, mails',m:'100% de los proyectos'},
-  {q:'¿Documentó la información de los proyectos?',d:'Carpetas, Trello y mail'}],
-  proa:[{q:'¿Anticipó y comunicó riesgos a tiempo? ¿Propuso mejoras de proceso o templates?',d:'Ejemplos',m:'Al menos 2 en el año'}]},
+  {q:'¿Cumplió los timings en pre, pro y post, de cara al cliente y puertas adentro?'},
+  {q:'¿Cumplió el margen esperado? ¿Cerró acuerdos sin asumir extras in-house?'},
+  {q:'¿Hizo los cierres de costos y reportes de cierre a tiempo?'},
+  {q:'¿Completó la planilla de feedback de post y documentó allí todos los cambios en los cortes?'},
+  {q:'¿Documentó la información de los proyectos?'}],
+  proa:[{q:'¿Anticipó y comunicó riesgos a tiempo? ¿Propuso mejoras de proceso o templates?'}]},
  dis:{t:'Arte, Diseño y AV · Diseño gráfico',prof:[
-  {q:'¿Entregó las piezas en fecha?',d:'% de entregas en fecha',m:'95% o más'},
-  {q:'¿Cuántas rondas de corrección tuvo por pieza? ¿Hubo rework?',d:'Rondas por pieza',m:'2 como máximo, en promedio'},
-  {q:'¿Trabajó sobre ideas aprobadas y respetó los sistemas visuales y las guías de marca?',d:'Ejemplos'},
-  {q:'¿Desarrolló trabajos in-house en lugar de sacarlos a producción externa?',d:'Piezas producidas internamente',m:'A definir con Wi'}],
-  proa:[{q:'¿Hizo propuestas visuales que sumaron al proyecto? ¿Incorporó nuevas herramientas, por ejemplo IA?',d:'Ejemplos',m:'Al menos 2 en el año'}]},
+  {q:'¿Entregó las piezas en fecha?'},
+  {q:'¿Cuántas rondas de corrección tuvo por pieza? ¿Hubo rework?'},
+  {q:'¿Trabajó sobre ideas aprobadas y respetó los sistemas visuales y las guías de marca?'},
+  {q:'¿Desarrolló trabajos in-house en lugar de sacarlos a producción externa?'}],
+  proa:[{q:'¿Hizo propuestas visuales que sumaron al proyecto? ¿Incorporó nuevas herramientas, por ejemplo IA?'}]},
  edi:{t:'Arte, Diseño y AV · Edición de video',prof:[
-  {q:'¿Entregó los cortes en fecha?',d:'% de cortes en fecha',m:'95% o más'},
-  {q:'¿Cuántas rondas de feedback tuvo por corte? ¿Quedaron puntos sin aplicar?',d:'Planilla de post',m:'3 rondas como máximo, sin puntos sin aplicar'},
-  {q:'¿Las entregas salieron sin errores técnicos?',d:'Ejemplos'},
-  {q:'¿Desarrolló trabajos in-house?',d:'Proyectos del año',m:'A definir con Wi'}],
-  proa:[{q:'¿Propuso soluciones de edición o anticipó versiones y formatos? ¿Mejoró los procesos de post en general?',d:'Ejemplos',m:'Al menos 2 en el año'},{q:'¿Cómo avanzó en la coordinación de postproducciones?',d:'Postproducciones coordinadas',m:'A definir con Wi'}]},
- guada:{t:'Diseño → Brand Manager',note:'Período como diseñadora: preguntas de Diseño gráfico. Las de Brand Manager (marca, web, redes, festivales, eventos, presupuesto) están a definir con Juli.',prof:null,proa:null},
- com:{t:'Comercial',note:'Las metas para Sólido se definen con el head del área. Si el área cobra comisiones, conviene que lo individual se apoye en la gestión y no en las ventas.',prof:[
-  {q:'¿Cumplió su objetivo de ventas y margen?',m:'A definir'},{q:'¿Cómo convirtieron los pitches donde participó?'},{q:'¿Cobró en fecha a sus clientes?'},
-  {q:'¿Mantuvo el Trello y el pipeline actualizados?'},{q:'¿Los briefs llegaron completos y a tiempo a Studios?'}],
-  proa:[{q:'¿Generó clientes o negocios nuevos? ¿Detectó oportunidades a tiempo?'}]},
- fin:{t:'Finanzas',prof:[{q:'¿Hizo los cierres y reportes a socios en fecha?'},{q:'¿La facturación y las cobranzas están al día?'},{q:'¿Las conciliaciones salieron sin errores? ¿Los pagos se hicieron en fecha?'}],
+  {q:'¿Entregó los cortes en fecha?'},
+  {q:'¿Cuántas rondas de feedback tuvo por corte? ¿Quedaron puntos sin aplicar?'},
+  {q:'¿Las entregas salieron sin errores técnicos?'},
+  {q:'¿Desarrolló trabajos in-house?'}],
+  proa:[{q:'¿Propuso soluciones de edición o anticipó versiones y formatos? ¿Mejoró los procesos de post en general?'},{q:'¿Cómo avanzó en la coordinación de postproducciones?'}]},
+ guada:{t:'Diseño → Brand Manager',prof:null,proa:null},
+ com:{t:'Comercial',prof:[
+  {q:'¿Qué tan cerca estuvo de su objetivo anual de ventas?'},{q:'¿Cómo fue el margen de los proyectos que vendió?'},
+  {q:'¿Cuánto convirtieron los pitches y propuestas en los que participó?'},{q:'¿Con qué constancia cobró en fecha a sus clientes?'},
+  {q:'¿Habla de condiciones y términos de pago con los clientes?'},{q:'¿Qué tan completos y a tiempo llegaron sus briefs a Studios?'},
+  {q:'¿Con qué constancia mantuvo el Trello y el pipeline actualizados?'},{q:'¿Cuánto retuvo y desarrolló su cartera de clientes?'},
+  {q:'¿Cuántos clientes o negocios nuevos generó?'},{q:'¿Cuánto amplió la venta en cuentas que ya teníamos (upselling o cross-selling)?'}],
+  proa:[{q:'¿Qué tan bien conoce a sus clientes (negocio, objetivos, quién decide)?'},
+  {q:'¿Cómo maneja las negociaciones difíciles (precio, plazos, reclamos) sin descuidar ni el margen ni la relación?'},
+  {q:'¿Qué tan bien gestiona las expectativas del cliente? ¿Promete lo que Studios puede cumplir?'},
+  {q:'¿Cómo recibe el feedback? ¿Analiza por qué se perdió un pitch y aplica lo que aprendió?'},{q:'¿Cuánto acompaña los proyectos después de venderlos?'},
+  {q:'¿Qué tan seguido detecta oportunidades antes de que llegue un brief formal?'},{q:'¿Cuánto aporta información del mercado, de la competencia o de tendencias al equipo?'},
+  {q:'¿Propuso mejoras al proceso comercial (templates, pricing, seguimiento, uso de IA)?'},{q:'¿Cómo respondió en los picos propios del área (pitches simultáneos, cierre de año, viajes)?'}]},
+ fin:{t:'Finanzas',prof:[{q:'¿Hizo los cierres y reportes a socios en fecha?'},{q:'¿La facturación y las cobranzas están al día? ¿Se hicieron los reclamos y el seguimiento en tiempo y forma?'},
+  {q:'¿Las conciliaciones salieron sin errores? ¿Los pagos se hicieron en fecha?'},{q:'¿Cumplió con las presentaciones legales (balance, libros, etc.)?'},{q:'¿Generó ganancias financieras (intereses, impuestos, etc.)?'}],
   proa:[{q:'¿Propuso mejoras o automatizaciones? ¿Alertó a tiempo sobre desvíos de caja o margen?'}]},
- comp:{t:'Compras',prof:[{q:'¿Cuánto tardó en responder los pedidos?'},{q:'¿Comparó cotizaciones en cada compra?'},{q:'¿Logró ahorro contra el presupuesto?'},{q:'¿Coordinó los pagos a proveedores con Finanzas?'}],
-  proa:[{q:'¿Sumó proveedores o consiguió mejores condiciones? ¿Mejoró el proceso de compras?'}]},
- pt:{t:'Passion Teams',prof:null,proa:[{q:'¿Anticipó riesgos y propuso mejoras? ¿Generó negocios nuevos?'}]},
- resto:{t:'Dirección',note:'Dirección no tiene preguntas de rol definidas: se evalúan los aspectos comunes.',prof:[],proa:[]}
+ comp:{t:'Compras',prof:[{q:'¿Cuánto tardó en responder los pedidos?'},{q:'¿Comparó cotizaciones en cada compra?'},{q:'¿Logró ahorrar contra el presupuesto?'},
+  {q:'¿Coordinó los pagos a proveedores con Finanzas?'},{q:'¿Se cumplieron los procesos de compras?'},{q:'¿Se generaron ahorros en compras?'},
+  {q:'¿Generó informes de márgenes por campaña (real vs. presupuestado)?'}],
+  proa:[{q:'¿Sumó proveedores o consiguió mejores condiciones? ¿Mejoró el proceso de compras?'},{q:'¿Propuso mejoras en los procesos?'}]},
+ pt:{t:'Passion Teams',prof:[{q:'¿Planifica y anticipa el trabajo?'},{q:'¿Entrega sus trabajos respetando los tiempos de los procesos de las áreas involucradas (diseño, audiovisual, CM)?'},
+  {q:'¿Cumple con los tiempos y plazos requeridos por el cliente?'},{q:'¿Lleva sus tareas de forma independiente y autónoma, sin necesidad de supervisión o reclamos de entregas?'},{q:'¿Cómo evalúa el cliente su trabajo?'}],
+  proa:[{q:'¿Se muestra abierto a participar de nuevos proyectos?'},{q:'¿Propone nuevas ideas de contenido o plataformas?'},{q:'¿Propone mejoras en reportes o nuevas herramientas que ayuden a optimizar tiempos?'}]},
+ head:{t:'Heads',prof:[{q:'¿Qué tan bien cumplió el área los objetivos del año (ventas, margen, presupuesto o metas, según corresponda)?'},
+  {q:'¿Con qué constancia entregó en fecha los reportes, cierres y/o compromisos con socios y otras áreas?'},{q:'¿Qué tan ordenada está su área (procesos claros, roles definidos e información documentada)?'},
+  {q:'¿Qué tan bien gestionó los recursos del área (presupuesto, costos y carga del equipo)?'},{q:'¿Resolvió los problemas de su área? ¿Escaló a tiempo lo que correspondía?'},
+  {q:'¿Coordinó con las otras áreas para que los proyectos avanzaran sin fricciones?'}],
+  proa:[{q:'¿Anticipó riesgos (caja, margen, clientes o equipo) y propuso soluciones antes de que se volvieran problemas?'},{q:'¿Impulsó mejoras de procesos, herramientas o automatizaciones en su área o en la compañía?'},
+  {q:'¿Detectó oportunidades nuevas (negocios, clientes, ahorros o eficiencias) y las llevó adelante?'},{q:'¿Aportó a la estrategia de Laugh más allá de su área?'}]},
+ resto:{t:'Dirección',prof:[],proa:[]}
 };
-ROLES.pt.prof = [...ROLES.pm.prof, {q:'¿Cómo evalúa el cliente su trabajo?'}];
 ROLES.guada.prof = ROLES.dis.prof; ROLES.guada.proa = ROLES.dis.proa;
 const LEAD = [{q:'¿Cómo le fue al área frente a las metas para Sólido de su equipo?'},{q:'¿El equipo funcionó de forma que los proyectos que llevó en primera persona fueran excepcionales y no le quitaran tiempo para liderar?'},{q:'¿Acompañó y supervisó todos los proyectos de su equipo?'},{q:'¿Dio feedback constante? ¿Distribuyó bien la carga? ¿Quién de su equipo creció este año y cómo?'},{q:'¿Promovió que su equipo trabaje en conjunto con las otras áreas y lidere su parte en todas las etapas?'},{q:'¿Detectó a tiempo las necesidades de sumar gente? ¿Lideró esas búsquedas de forma eficiente y profesional?'}];
 const LEAD_X = {creat:'¿Cómo evolucionaron la conversión de pitches, el rework y el ciclo en Creando? ¿Qué % de pitches tuvo owner creativo en Trello?',
@@ -245,14 +264,14 @@ const CIERRE = [{id:'fort',q:'Dos fortalezas principales del año'},{id:'mej',q:
 function aspectsFor(p){
  const r = ROLES[ROLE_OF[p.name]||'resto'];
  const prof = [...COMMON.proceso, ...(r.prof||[])];
- if(EXTRA[p.name]) prof.push({q:EXTRA[p.name],d:'Específico del rol'});
+ if(EXTRA[p.name]) prof.push({q:EXTRA[p.name]});
  const out = [
   {id:'cultura',t:'Cultura',items:COMMON.cultura.items},
   {id:'compromiso',t:'Compromiso',items:COMMON.compromiso.items},
-  {id:'profesionalismo',t:'Profesionalismo',sub:r.t+' + proceso de trabajo común',items:prof},
+  {id:'profesionalismo',t:'Profesionalismo',items:prof},
  ];
- if(r.proa && r.proa.length) out.push({id:'proactividad',t:'Proactividad',sub:r.t,items:r.proa});
- if(/Head/.test(p.puesto)||HEAD_OF[p.name]) out.push({id:'liderazgo',t:'Liderazgo del equipo',sub:'Solo heads',items:[...LEAD,...(HEAD_OF[p.name]?[{q:LEAD_X[HEAD_OF[p.name]],d:'Específico del head'}]:[])]});
+ if(r.proa && r.proa.length) out.push({id:'proactividad',t:'Proactividad',items:r.proa});
+ if(/Head/.test(p.puesto)||HEAD_OF[p.name]) out.push({id:'liderazgo',t:'Liderazgo del equipo',items:[...LEAD,...(HEAD_OF[p.name]?[{q:LEAD_X[HEAD_OF[p.name]]}]:[])]});
  return {aspects:out, role:r};
 }
 
@@ -263,7 +282,7 @@ const byKey = k=>P.find(p=>p.key===k);
 const byName = n=>P.find(p=>p.name===n);
 const app = $('#app');
 const ADMIN = location.pathname.replace(/\/+$/,'')==='/admin' || location.hash==='#admin';
-let MODO='codigo', ready=false, code=null, adminPw=null, codesUsed={};
+let MODO=null, ready=false, code=null, adminPw=null, codesUsed={};
 let myItems={};     // ids que esta persona ya envió
 const sent = id=>!!myItems[id];
 async function rpc(fn,args){
@@ -288,6 +307,7 @@ async function enter(c){
 }
 function viewSelect(){
  if(!ready){ app.innerHTML=`<p class="sub">Cargando…</p>`; return }
+ if(MODO==='sin_conexion'){ app.innerHTML=`<h1 class="title">Evaluación de desempeño 2026</h1><div class="warn">No se pudo conectar. Revisá tu internet y recargá la página.</div>`; return }
  if(MODO==='demo'){
   app.innerHTML = `<h1 class="title">Evaluación de desempeño 2026</h1>
   <p class="sub">Elegí tu nombre para empezar.</p>
@@ -315,13 +335,13 @@ function viewSelect(){
 function viewTasks(){
  const rk=ROLE_OF[me.name]||'resto', socio=!myTasks.some(t=>t.fmt==='B'), mine=myTasks.filter(t=>t.fmt!=='B');
  const t = (id,l,h,p,fmt,tg,cl)=>{const ok=sent(id);return `<div class="card task ${ok?'locked':''}" data-fmt="${fmt}" data-tg="${tg||''}" data-cl="${esc(cl||'')}" data-lock="${ok?1:''}"><span class="ltr">${l}</span><div class="sp"><h3>${esc(h)}</h3><p>${esc(ok?'Ya lo enviaste. No se puede volver a completar.':p)}</p></div>${ok?'<span class="pill ok">Enviado</span>':'<span class="pill">Pendiente</span>'}</div>`};
- const TXT={A:['A','Evaluar a ','Evaluación completa: nivel por aspecto, ejemplos y cierre'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo: tu líder no ve quién votó'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
+ const TXT={A:['A','Evaluar a ','Evaluación completa: un nivel en cada pregunta'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo: tu líder no ve quién votó'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
  const order={A:0,C2:1,C1:2,C3:3};
  const pend=mine.filter(v=>!sent(v.fmt+'__'+me.key+'__'+v.evaluado)).length+(socio||sent('B__'+me.key+'__'+me.key)?0:1);
  app.innerHTML = `<div class="row"><h1 class="title sp">Hola, ${esc(me.name.split(' ')[0])}</h1><button class="btn gho" id="chg">Salir</button></div>
  <p class="sub">${esc(me.puesto)} · ${esc(me.team)}${socio?'':' · Preguntas de: '+esc(ROLES[rk].t)} · ${pend?pend+' pendiente'+(pend>1?'s':''):'Completaste todo ✓'}</p>
 
- ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Tus aspectos, en primera persona, más qué necesitás de Laugh','B',me.key)}
+ ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Un nivel en cada pregunta, pensando en vos','B',me.key)}
  ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.fmt==='C3'?'Voto '+(v.etiqueta||'transversal')+': ':x[1])+tg.name,x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
  $('#chg').onclick=()=>{me=null;code=null;myItems={};myTasks=[];try{sessionStorage.removeItem('laugh-eval-code')}catch(e){};render()};
  app.querySelectorAll('.task').forEach(el=>el.onclick=()=>{ if(el.dataset.lock) return; openForm(el.dataset.fmt, el.dataset.tg, el.dataset.cl) });
@@ -331,12 +351,10 @@ function openForm(fmt, tgKey, cl){
  render(); scrollTo(0,0);
 }
 
-function levelBlock(aid){
- const v=form.data.lv[aid]; const hi=v>=4;
- return `<div class="lvl"><div class="lab">Nivel de ${esc(aid==='profesionalismo'?'Profesionalismo':aid[0].toUpperCase()+aid.slice(1))}</div>
- <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${aid}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div>
- ${hi?`<div class="ex"><label>Destacado y Referente piden al menos dos ejemplos concretos. Se validan en la sesión de calibración.</label>
- <textarea data-ex="${aid}:0" placeholder="Ejemplo 1">${esc(form.data.ex[aid+':0'])}</textarea><textarea data-ex="${aid}:1" placeholder="Ejemplo 2">${esc(form.data.ex[aid+':1'])}</textarea></div>`:''}</div>`;
+function qLevel(qid,text,dato){
+ const v=form.data.lv[qid];
+ return `<div class="lvl"><div class="lab" style="opacity:1;font-size:15px;font-weight:600">${esc(text)}</div>
+ <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${qid}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div></div>`;
 }
 function viewForm(){
  const {fmt,target}=form;
@@ -345,16 +363,14 @@ function viewForm(){
  const self = fmt==='B';
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
  <h1 class="title" style="margin-top:16px">${self?'Autoevaluación':'Evaluación a '+esc(target.name)}</h1>
- <p class="sub">${self?'Respondé las preguntas pensando en vos. ':'Revisá sus datos (Trello, planilla de post, márgenes, cronogramas) contra la meta para Sólido. '}Elegí un nivel por aspecto. La evidencia por pregunta es opcional, pero ayuda en la calibración.</p>
+ <p class="sub">${self?'Respondé pensando en vos. ':''}Elegí un nivel en cada pregunta, de No logrado a Referente.</p>
  ${role.note?`<div class="note">${esc(role.note)}</div>`:''}
  ${aspects.map(a=>`<section class="asp"><h2>${esc(a.t)}</h2>${a.sub?`<p>${esc(a.sub)}</p>`:''}</section>
-  ${a.items.map((it,i)=>`<div class="card"><p class="q">${esc(it.q)}</p>
-   ${it.d||it.m?`<div class="meta">${it.d?`<span class="pill">Dato: ${esc(it.d)}</span>`:''}${it.m?`<span class="pill acc">Meta Sólido: ${esc(it.m)}</span>`:''}</div>`:''}
-   <textarea data-ev="${a.id}:${i}" placeholder="Evidencia / ejemplos (opcional)">${esc(form.data.ev[a.id+':'+i])}</textarea></div>`).join('')}
-  ${levelBlock(a.id)}`).join('')}
- <section class="asp"><h2>Cierre</h2></section>
- ${CIERRE.concat(self?[{id:'nec',q:'¿Qué necesitás de Laugh para crecer?'}]:[]).map(c=>`<div class="card"><p class="q">${esc(c.q)}</p><textarea data-ci="${c.id}">${esc(form.data.ci[c.id])}</textarea></div>`).join('')}
- <div class="card"><p class="q">¿Candidato/a a promoción o revisión salarial?</p><div class="opts" data-grp="promo">${['Sí','Más adelante','No'].map(o=>`<button type="button" data-o="${o}" class="${form.data.freq.promo===o?'sel':''}">${o}</button>`).join('')}</div></div>
+  ${a.items.map((it,i)=>qLevel(a.id+':'+i,it.q,it.d)).join('')}
+  <textarea data-ev="${a.id}" placeholder="Comentario o ejemplo sobre ${esc(a.t.toLowerCase())} (opcional)" style="margin-bottom:8px">${esc(form.data.ev[a.id])}</textarea>`).join('')}
+ ${(()=>{const rs=aspects.map(a=>{const v=a.items.map((_,i)=>form.data.lv[a.id+':'+i]).filter(Boolean);const m=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;
+   return `<div class="sumrow"><b>${esc(a.t)}</b><span>${v.length}/${a.items.length}</span><span></span><span class="pill">${m!=null?LV[Math.round(m)-1]:'—'}</span></div>`}).join('');
+  return `<section class="asp"><h2>Resumen</h2></section><div class="card">${rs}</div>`})()}
  <div id="msg"></div>
  <div class="row" style="margin-top:18px"><span class="sp"></span><button class="btn pri" id="send">Enviar</button></div>`;
  wire(aspects);
@@ -369,7 +385,7 @@ function viewC(){
  const others = P.filter(p=>GROUP(p)!==g && p.team!=='Dirección' && p.name!==me.name).sort((a,b)=>a.name.localeCompare(b.name));
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
  <h1 class="title" style="margin-top:16px">${fmt==='C3'?'Voto '+esc(form.cl||'transversal'):esc(def.t)}${form.target&&fmt!=='D'?': '+esc(form.target.name):''}</h1>
- <p class="sub">${fmt==='D'?'No elegís niveles: tus respuestas son evidencia para su líder.':'Elegí un nivel en cada pregunta. Tu voto es el promedio de esos niveles.'}${fmt==='C3'&&VOTA_TRANSV[g]?' Desde '+esc(g)+' votás por '+esc(VOTA_TRANSV[g])+'.':''}</p>
+ <p class="sub">${fmt==='D'?'':'Elegí un nivel en cada pregunta.'}</p>
  ${fmt==='C2'?'<div class="note">🔒 Voto anónimo: tu líder no ve quién votó.</div>':''}
  ${fmt==='D'?`<div class="card"><p class="q">¿Sobre quién querés dar input?</p><select id="dt"><option value="">Elegí una persona…</option>${others.map(p=>{const dn=sent('D__'+me.key+'__'+p.key);return `<option value="${p.key}" ${dn?'disabled':''} ${form.target&&form.target.key===p.key?'selected':''}>${esc(p.name)} · ${esc(p.team)}${dn?' (ya votado)':''}</option>`}).join('')}</select></div>`:''}
  ${def.items.map(qBlock).join('')}
@@ -391,6 +407,10 @@ function wire(aspects){
  app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const g=b.parentElement.dataset.grp;form.data.freq[g]=b.dataset.o;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});
  $('#send').onclick=()=>submit(aspects);
 }
+function aspNiveles(aspects,lv){
+ if(!aspects) return lv;
+ const o={}; aspects.forEach(a=>{const v=a.items.map((_,i)=>lv[a.id+':'+i]).filter(Boolean); if(v.length) o[a.id]=Math.round(v.reduce((x,y)=>x+y,0)/v.length*100)/100}); return o;
+}
 async function submit(aspects){
  const d=form.data, msg=$('#msg'), errs=[];
  if(form.fmt==='D'){
@@ -400,16 +420,15 @@ async function submit(aspects){
   if(!form.target) errs.push('Elegí sobre quién votás.');
   if(!d.skip) CQ[form.fmt].items.forEach(q=>{ if(!d.lv[q.id]) errs.push('Falta el nivel de '+q.t+'.') });
  } else {
-  aspects.forEach(a=>{const v=d.lv[a.id];
-   if(!v) errs.push('Falta el nivel de '+a.t+'.');
-   else if(v>=4 && (!(d.ex[a.id+':0']||'').trim() || !(d.ex[a.id+':1']||'').trim())) errs.push(a.t+' en '+LV[v-1]+' necesita dos ejemplos.');});
+  aspects.forEach(a=>{const miss=a.items.filter((_,i)=>!d.lv[a.id+':'+i]).length;
+   if(miss) errs.push(a.t+': falta'+(miss>1?'n ':' ')+miss+' pregunta'+(miss>1?'s':'')+' por responder.');});
  }
  if(errs.length){msg.innerHTML=`<div class="warn">${errs.map(esc).join('<br>')}</div>`;return}
  const id = form.fmt+'__'+me.key+'__'+form.target.key;
  if(sent(id)){msg.innerHTML='<div class="warn">Esto ya lo enviaste y no se puede repetir.</div>';return}
  const btn=$('#send'), lbl=btn.textContent; btn.disabled=true; btn.textContent='Enviando…';
  try{
-  await rpc('eval26_votar',{p_codigo:code,p_fmt:form.fmt,p_evaluado:form.target.key,p_data:{niveles:d.skip?{}:d.lv, skip:!!d.skip, evidencia:d.ev, ejemplos:d.ex, cierre:d.ci, opciones:d.freq}});
+  await rpc('eval26_votar',{p_codigo:code,p_fmt:form.fmt,p_evaluado:form.target.key,p_data:{niveles:d.skip?{}:aspNiveles(aspects,d.lv), preguntas:aspects?d.lv:undefined, skip:!!d.skip, evidencia:d.ev, ejemplos:d.ex, cierre:d.ci, opciones:d.freq}});
   myItems[id]=1; form=null; render(); scrollTo(0,0);
  }catch(e){
   if(e&&e.code==='ya_enviado'){ myItems[id]=1; form=null; render(); return }
@@ -429,10 +448,10 @@ async function loadAdmin(){
 }
 const mean = a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const lvTxt=v=>LV[Math.min(5,Math.max(1,Math.round(v)))-1]+(Number.isInteger(v)?'':' ('+v.toFixed(1)+')');
-const voteAvg = r=>mean(Object.values(r.niveles||{}));      // voto corto: promedio de sus preguntas / evaluación A: promedio de aspectos
+const voteAvg = r=>mean(Object.values(r.niveles||{}));
 function avgLv(list){const o={};list.forEach(r=>Object.entries(r.niveles||{}).forEach(([k,v])=>{(o[k]=o[k]||[]).push(v)}));const m={};Object.entries(o).forEach(([k,v])=>m[k]=mean(v));return m}
 /* conversión del plan (sección 5) */
-const BANDS=[[4.5,'Referente',100,'ok'],[4,'Destacado',75,'ok'],[3,'Sólido',20,'ok'],[2,'En desarrollo',0,'bad'],[0,'No logrado',0,'bad']];
+const BANDS=[[4.5,'Referente',100,'ok','Role Model'],[4,'Destacado',50,'ok','Exceeds Expectations'],[3,'Sólido',0,'','Meets Expectations'],[2,'En desarrollo',0,'bad','Developing'],[0,'No logrado',0,'bad','Below Expectations']];
 const band = v=>BANDS.find(b=>v>=b[0]);
 function compute(p){
  const sc=SCHEME[p.name]; if(!sc) return null;
@@ -445,7 +464,9 @@ function compute(p){
   const ok = val!=null && valid.length>=min;
   return {...c,fmt,votes,valid,min,val,ok};
  });
- const lid=comps.filter(c=>c.k==='lider'), lidOk=lid.every(c=>c.ok), Lw=lid.reduce((a,c)=>a+c.w,0);
+ const lid=comps.filter(c=>c.k==='lider');
+ if(!lid.length){ const B=rows.find(r=>r.fmt==='B'&&r.evaluado===p.key); comps.forEach(c=>c.ew=0); return {p,comps,fin:null,B,lidOk:false,got:comps.reduce((a,c)=>a+c.votes.length,0),allVotes:comps.reduce((a,c)=>a+c.v.length,0),lid,feedback:true} }
+ const lidOk=lid.every(c=>c.ok), Lw=lid.reduce((a,c)=>a+c.w,0);
  const lost=comps.filter(c=>c.k!=='lider'&&!c.ok).reduce((a,c)=>a+c.w,0);
  comps.forEach(c=>{ c.ew = c.k==='lider' ? c.w+lost*c.w/Lw : (c.ok?c.w:0) });
  const tw=comps.reduce((a,c)=>a+c.ew,0);
@@ -464,7 +485,9 @@ function viewAdmin(){
   return;
  }
  const data=P.filter(p=>SCHEME[p.name]).map(p=>compute(p)||{p,comps:null,fin:null,B:rows.find(r=>r.fmt==='B'&&r.evaluado===p.key)});
- const ev=data.filter(x=>x.comps), closed=ev.filter(x=>x.fin!=null);
+ const ev=data.filter(x=>x.comps&&!x.feedback), closed=ev.filter(x=>x.fin!=null);
+ let finalMode=false; try{finalMode=localStorage.getItem('laugh-eval-cerrada')==='1'}catch(e){}
+ const isPart=x=>x.comps&&x.got<x.allVotes&&!finalMode;
  const dist=BANDS.map(b=>[b,closed.filter(x=>band(x.fin)===b).length]);
  app.className='wide';
  app.innerHTML = `<h1 class="title">Panel de calibración</h1>
@@ -473,25 +496,27 @@ function viewAdmin(){
  <p class="sub">Se actualiza cada 30 segundos. Cada persona se calcula con su fila de la tabla de pesos del plan. Si un voto no llega, su peso pasa al líder.</p>
  ${adminErr?`<div class="warn">${esc(adminErr)}</div>`:''}
  <div class="stats">
-  <div class="stat"><b>${data.filter(x=>x.B).length}/${data.length}</b><span>autoevaluaciones</span><div class="bar"><i style="width:${data.filter(x=>x.B).length/data.length*100}%"></i></div></div>
+  <div class="stat"><b>${data.filter(x=>x.B).length}/${ev.length}</b><span>autoevaluaciones</span><div class="bar"><i style="width:${ev.length?data.filter(x=>x.B).length/ev.length*100:0}%"></i></div></div>
   <div class="stat"><b>${closed.length}/${ev.length}</b><span>con evaluación de líder completa</span><div class="bar"><i style="width:${ev.length?closed.length/ev.length*100:0}%"></i></div></div>
   <div class="stat"><b>${rows.filter(r=>r.fmt!=='B'&&r.fmt!=='D').length}</b><span>votos recibidos</span></div>
-  <div class="stat"><b>${closed.filter(x=>x.fin>=3).length}</b><span>cobran componente individual (Sólido o más)</span></div>
+  <div class="stat"><b>${closed.filter(x=>x.fin>=4&&!isPart(x)).length}</b><span>cobran componente individual (Destacado o más)</span></div>
  </div>
  <div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp">Conversión a bono individual</h3></div>
- <div class="map">${dist.map(([b,n])=>`<div><span>${b[1]} · ${b[0]?(b[0]===4.5?'4,5 a 5':b[0]===4?'4 a 4,4':b[0]===3?'3 a 3,9':'2 a 2,9'):'menos de 2'}</span><b>${b[2]}%</b> del individual · ${n} persona${n===1?'':'s'}</div>`).join('')}</div></div>
- <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Persona</th><th>Ingresó</th><th>Área</th><th>Auto</th><th>Líder</th><th>Votos</th><th>Final</th><th>Nivel</th><th>Pago ind.</th></tr></thead><tbody>
+ <div class="map">${dist.map(([b,n])=>`<div><span>${b[1]} (${b[4]}) · ${b[0]?(b[0]===4.5?'4,5 a 5':b[0]===4?'4 a 4,4':b[0]===3?'3 a 3,9':'2 a 2,9'):'menos de 2'}</span><b>${b[2]}%</b> del individual · ${n} persona${n===1?'':'s'}</div>`).join('')}</div></div>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="fm" ${finalMode?'checked':''}> Votación cerrada: tomar los resultados como finales aunque falten votos (su peso pasa al líder)</label>
+ <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Persona</th><th>Ingresó</th><th>Área</th><th>Auto</th><th>Líder</th><th>Votos</th><th>Final</th><th>Nivel</th><th>Pago ind.</th></tr></thead><tbody>
  ${data.map(x=>{const b=x.fin!=null?band(x.fin):null;return `<tr class="cl" data-k="${x.p.key}"><td><b>${esc(x.p.name)}</b></td><td>${codesUsed[x.p.key]?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td><td>${esc(x.p.team)}</td>
   <td>${x.B?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td>
-  <td>${x.comps?`<span class="pill ${x.lidOk?'ok':''}">${x.lid.reduce((a,c)=>a+c.votes.length,0)}/${x.lid.reduce((a,c)=>a+c.v.length,0)}</span>`:'—'}</td>
+  <td>${x.comps&&!x.feedback?`<span class="pill ${x.lidOk?'ok':''}">${x.lid.reduce((a,c)=>a+c.votes.length,0)}/${x.lid.reduce((a,c)=>a+c.v.length,0)}</span>`:'—'}</td>
   <td class="n">${x.comps?x.got+'/'+x.allVotes:'—'}</td>
   <td class="n"><b>${x.fin!=null?x.fin.toFixed(2):'—'}</b></td>
-  <td>${b?`<span class="pill ${b[3]}">${b[1]}</span>`:`<span class="pill">${x.comps?'Falta líder':'Sin tabla de pesos'}</span>`}</td>
-  <td class="n">${b?b[2]+'%':'—'}</td></tr>`}).join('')}
+  <td>${b?(isPart(x)?`<span class="pill">${b[1]} · parcial</span>`:`<span class="pill ${b[3]}">${b[1]}</span>`):`<span class="pill">${x.feedback?'Solo devolución':x.comps?'Falta líder':'Sin tabla de pesos'}</span>`}</td>
+  <td class="n">${b&&!isPart(x)?b[2]+'%':'—'}</td></tr>`}).join('')}
  </tbody></table></div>
  <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn gho" id="csv">Copiar tabla para Excel</button></div>
  <div id="det" class="det"></div>`;
  $('#ref').onclick=()=>loadAdmin();
+ $('#fm').onchange=e=>{try{localStorage.setItem('laugh-eval-cerrada',e.target.checked?'1':'0')}catch(_){};const y=scrollY;render();scrollTo(0,y)};
  $('#out').onclick=()=>{adminPw=null;rows=[];try{sessionStorage.removeItem('laugh-eval-pw')}catch(_){};render()};
  $('#codes').onclick=async()=>{const box=$('#codesBox');
   try{ codes=codes||await rpc('eval26_admin_codigos',{p_clave:adminPw});
@@ -509,7 +534,7 @@ function showDet(data){
  const As=x.comps?x.comps.filter(c=>c.k==='lider').flatMap(c=>c.valid):[];
  const A=As.length?avgLv(As):null;
  const asp=['cultura','compromiso','profesionalismo','proactividad','liderazgo'].filter(k=>(A&&A[k])||(x.B&&x.B.niveles[k]));
- const ex=(r,k)=>r?[r.ejemplos[k+':0'],r.ejemplos[k+':1']].filter(Boolean):[];
+ const ex=(r,k)=>r?[(r.evidencia||{})[k],(r.ejemplos||{})[k+':0'],(r.ejemplos||{})[k+':1']].filter(x=>typeof x==='string'&&x.trim()):[];
  const b=x.fin!=null?band(x.fin):null;
  $('#det').innerHTML = `<div class="card"><div class="row"><h2 class="sp">${esc(x.p.name)}</h2>${b?`<span class="pill ${b[3]}">${b[1]} · ${x.fin.toFixed(2)} · cobra ${b[2]}%</span>`:''}</div>
  ${FLAGS[x.p.name]?`<div class="note" style="margin-top:10px">${esc(FLAGS[x.p.name])}</div>`:''}
@@ -522,9 +547,7 @@ function showDet(data){
  ${As.map(L=>{const g=(Object.values(L.niveles).length?Object.entries(L.niveles):[]).filter(([k,v])=>[...asp].includes(k));const spread=As.length>1?asp.filter(k=>{const v=As.map(r=>r.niveles[k]).filter(Boolean);return v.length>1&&Math.max(...v)-Math.min(...v)>1}):[];return `<h3 style="margin-top:18px">De ${esc((byKey(L.evaluador)||{}).name||'líder')}</h3>
   ${spread.length?`<div class="warn">Diferencia de más de 1 punto entre líderes en: ${esc(spread.join(', '))}. Se conversa en la reunión de alineación.</div>`:''}
   ${asp.flatMap(k=>ex(L,k).map(t=>`<div class="quote"><b>${k}:</b> ${esc(t)}</div>`)).join('')}
-  ${CIERRE.map(c=>L.cierre[c.id]?`<div class="quote"><b>${c.q}:</b> ${esc(L.cierre[c.id])}</div>`:'').join('')}
-  ${L.opciones&&L.opciones.promo?`<p>Promoción / revisión salarial: <span class="pill acc">${esc(L.opciones.promo)}</span></p>`:''}`}).join('')}
- ${x.B&&x.B.cierre.nec?`<h3 style="margin-top:18px">Qué necesita de Laugh</h3><div class="quote">${esc(x.B.cierre.nec)}</div>`:''}
+`}).join('')}
  ${x.comps?x.comps.filter(c=>c.k!=='lider').map(c=>{const def=CQ[c.fmt];
    const per=def.items.map(q=>{const v=c.valid.map(r=>r.niveles[q.id]).filter(Boolean);return `<div><b>${esc(q.t)}</b></div><div>${v.length?lvTxt(mean(v)):'—'}</div><div>${v.length} voto${v.length===1?'':'s'}</div>`}).join('');
    return `<h3 style="margin-top:22px">${esc(c.l)}${c.k==='equipo'?' (anónimo)':''} · ${c.valid.length} voto${c.valid.length===1?'':'s'}</h3>
@@ -550,7 +573,7 @@ render();
 (async()=>{
  if(ADMIN){ try{ adminPw=sessionStorage.getItem('laugh-eval-pw') }catch(e){}; ready=true; if(adminPw){ loadAdmin() } else render();
   setInterval(()=>{ if(adminPw&&!loading&&!document.hidden) loadAdmin() },30000); return }
- try{ MODO=(await rpc('eval26_modo',{}))||'codigo' }catch(e){ MODO='codigo' }
+ try{ MODO=(await rpc('eval26_modo',{}))||'codigo' }catch(e){ MODO='sin_conexion' }
  if(code){ try{ const k=await rpc('eval26_login',{p_codigo:code}); me=byKey(k)||null; if(me) await loadMine(); }catch(e){ code=null } }
  ready=true; render();
 })();
