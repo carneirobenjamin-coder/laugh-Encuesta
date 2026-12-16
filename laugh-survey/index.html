@@ -152,6 +152,12 @@ const P = [
  ['Tomás Colombres','Compras','Compras'],
  ['Benjamín Carneiro','Compras','Compras']
 ].map(([name,puesto,team,k])=>({name,puesto,team,key:k||name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
+/* apodo para mostrar: "Apodo (Nombre Apellido)" */
+const APODO={'Ninja':['Ninja','Ignacio Bernardo'],'Juli':['Juli','Julián Carneiro'],'Alex':['Alex','Alex Manby'],
+ 'Gonzalo Nardo':['Gonchi'],'Victoria Arcasti':['Vicky'],'Tomás Pereyra':['Tona'],'Martina Iriarte':['Martu'],'Tomás Colombres':['Toto'],
+ 'Ignacio Macintosh':['Nachito'],'Sofía Lanús':['Chopa'],'Facundo Daniele':['Facu'],'Agustín Güemes':['Agus'],'Benjamín Carneiro':['Benja']};
+P.forEach(p=>{const a=APODO[p.name];p.dn=a?a[0]+' ('+(a[1]||p.name)+')':p.name;p.nick=a?a[0]:p.name.split(' ')[0]});
+const dnOf=n=>(P.find(p=>p.name===n)||{dn:n}).dn;
 
 /* rol de preguntas por persona; el resto usa los aspectos comunes hasta que estén sus preguntas */
 const ROLE_OF = {'Agustín Güemes':'head','Javi García Fernández':'head','Jochi Urdampilleta':'head','Facundo Daniele':'com','Dimas Gavina':'com','Ignacio Macintosh':'com','Julius':'com',
@@ -319,7 +325,7 @@ function viewSelect(){
  if(MODO==='demo'){
   app.innerHTML = `<h1 class="title">Evaluación de desempeño 2026</h1>
   <p class="sub">Elegí tu nombre para empezar.</p>
-  <select id="who"><option value="">Seleccioná tu nombre…</option>${P.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.key}">${esc(p.name)} · ${esc(p.puesto)}</option>`).join('')}</select>
+  <select id="who"><option value="">Seleccioná tu nombre…</option>${P.slice().sort((a,b)=>a.dn.localeCompare(b.dn)).map(p=>`<option value="${p.key}">${esc(p.dn)} · ${esc(p.puesto)}</option>`).join('')}</select>
   <div id="msg"></div>
   <div class="row" style="margin-top:16px"><span class="sp"></span><button class="btn pri" id="go" disabled>Entrar</button></div>`;
   $('#who').onchange=()=>{$('#go').disabled=!$('#who').value};
@@ -346,11 +352,11 @@ function viewTasks(){
  const TXT={A:['A','Evaluar a ','Evaluación completa: un nivel en cada pregunta'],C1:['C','Voto a par: ','Voto corto con puntaje. Si no trabajaron juntos este año, lo marcás'],C2:['C','Voto a tu líder: ','Anónimo: tu líder no ve quién votó'],C3:['C','','Voto corto con puntaje más input. Si no trabajaron juntos, lo marcás']};
  const order={A:0,C2:1,C1:2,C3:3};
  const pend=mine.filter(v=>!sent(v.fmt+'__'+me.key+'__'+v.evaluado)).length+(socio||sent('B__'+me.key+'__'+me.key)?0:1);
- app.innerHTML = `<div class="row"><h1 class="title sp">Hola, ${esc(me.name.split(' ')[0])}</h1><button class="btn gho" id="chg">Salir</button></div>
+ app.innerHTML = `<div class="row"><h1 class="title sp">Hola, ${esc(me.nick)}</h1><button class="btn gho" id="chg">Salir</button></div>
  <p class="sub">${esc(me.puesto)} · ${esc(me.team)}${socio?'':' · Preguntas de: '+esc(ROLES[rk].t)} · ${pend?pend+' pendiente'+(pend>1?'s':''):'Completaste todo ✓'}</p>
 
  ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Un nivel en cada pregunta, pensando en vos','B',me.key)}
- ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.etiqueta==='Dirección'?'Voto a '+tg.name+' (Dirección)':v.fmt==='C3'?'Voto transversal: '+tg.name:x[1]+tg.name),x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
+ ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.etiqueta==='Dirección'?'Voto a '+tg.dn+' · Dirección':v.fmt==='C3'?'Voto transversal: '+tg.dn:x[1]+tg.dn),x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
  $('#chg').onclick=()=>{me=null;code=null;myItems={};myTasks=[];try{sessionStorage.removeItem('laugh-eval-code')}catch(e){};render()};
  app.querySelectorAll('.task').forEach(el=>el.onclick=()=>{ if(el.dataset.lock) return; openForm(el.dataset.fmt, el.dataset.tg, el.dataset.cl) });
 }
@@ -376,7 +382,7 @@ function viewForm(){
  const {aspects, role}=aspectsFor(target);
  const self = fmt==='B';
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
- <h1 class="title" style="margin-top:16px">${self?'Autoevaluación':'Evaluación a '+esc(target.name)}</h1>
+ <h1 class="title" style="margin-top:16px">${self?'Autoevaluación':'Evaluación a '+esc(target.dn)}</h1>
  <p class="sub">${self?'Respondé en primera persona, pensando en vos. ':''}Elegí un nivel en cada pregunta.</p>
  ${role.note?`<div class="note">${esc(role.note)}</div>`:''}
  ${aspects.map(a=>`<section class="asp"><h2>${esc(a.t)}</h2>${a.sub?`<p>${esc(a.sub)}</p>`:''}</section>
@@ -398,10 +404,10 @@ function viewC(){
  const {fmt}=form, def=form.cl==='Dirección'?CQ.CS:CQ[fmt], g=GROUP(me);
  const others = P.filter(p=>GROUP(p)!==g && p.team!=='Dirección' && p.name!==me.name).sort((a,b)=>a.name.localeCompare(b.name));
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
- <h1 class="title" style="margin-top:16px">${form.cl==='Dirección'?'Voto a '+esc(form.target.name):(fmt==='C3'?'Voto transversal':esc(def.t))+(form.target&&fmt!=='D'?': '+esc(form.target.name):'')}</h1>
+ <h1 class="title" style="margin-top:16px">${form.cl==='Dirección'?'Voto a '+esc(form.target.dn):(fmt==='C3'?'Voto transversal':esc(def.t))+(form.target&&fmt!=='D'?': '+esc(form.target.dn):'')}</h1>
  <p class="sub">${fmt==='D'?'':'Elegí un nivel en cada pregunta.'}</p>
  ${fmt==='C2'?(form.cl==='Dirección'?'<div class="note">🔒 Voto anónimo: no se ve quién votó.</div>':'<div class="note">🔒 Voto anónimo: tu líder no ve quién votó.</div>'):''}
- ${fmt==='D'?`<div class="card"><p class="q">¿Sobre quién querés dar input?</p><select id="dt"><option value="">Elegí una persona…</option>${others.map(p=>{const dn=sent('D__'+me.key+'__'+p.key);return `<option value="${p.key}" ${dn?'disabled':''} ${form.target&&form.target.key===p.key?'selected':''}>${esc(p.name)} · ${esc(p.team)}${dn?' (ya votado)':''}</option>`}).join('')}</select></div>`:''}
+ ${fmt==='D'?`<div class="card"><p class="q">¿Sobre quién querés dar input?</p><select id="dt"><option value="">Elegí una persona…</option>${others.map(p=>{const dn=sent('D__'+me.key+'__'+p.key);return `<option value="${p.key}" ${dn?'disabled':''} ${form.target&&form.target.key===p.key?'selected':''}>${esc(p.dn)} · ${esc(p.team)}${dn?' (ya votado)':''}</option>`}).join('')}</select></div>`:''}
  ${def.items.map(qBlock).join('')}
  ${def.ex?`<div class="card"><p class="q">Ejemplo (opcional): una situación concreta que respalde tu voto.</p><textarea data-ci="ej">${esc(form.data.ci.ej)}</textarea></div>`:''}
  ${fmt==='C3'||fmt==='D'?`<section class="asp"><h2>Input para su líder</h2><p>Sin puntaje: sirve como evidencia en la calibración.</p></section>
@@ -521,7 +527,7 @@ function viewAdmin(){
  <div class="map">${dist.map(([b,n])=>`<div><span>${b[1]} · ${b[0]?(b[0]===4.5?'4,5 a 5':b[0]===4?'4 a 4,4':b[0]===3?'3 a 3,9':'2 a 2,9'):'menos de 2'}</span><b>${b[2]}%</b> del individual · ${n} persona${n===1?'':'s'}</div>`).join('')}</div></div>
  <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="fm" ${finalMode?'checked':''}> Votación cerrada: tomar los resultados como finales aunque falten votos (su peso pasa al líder)</label>
  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Persona</th><th>Ingresó</th><th>Área</th><th>Auto</th><th>Líder</th><th>Votos</th><th>Final</th><th>Nivel</th><th>Pago ind.</th></tr></thead><tbody>
- ${data.map(x=>{const b=x.fin!=null?band(x.fin):null;return `<tr class="cl" data-k="${x.p.key}"><td><b>${esc(x.p.name)}</b></td><td>${codesUsed[x.p.key]?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td><td>${esc(x.p.team)}</td>
+ ${data.map(x=>{const b=x.fin!=null?band(x.fin):null;return `<tr class="cl" data-k="${x.p.key}"><td><b>${esc(x.p.dn)}</b></td><td>${codesUsed[x.p.key]?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td><td>${esc(x.p.team)}</td>
   <td>${x.B?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td>
   <td>${x.comps&&!x.feedback?`<span class="pill ${x.lidOk?'ok':''}">${x.lid.reduce((a,c)=>a+c.votes.length,0)}/${x.lid.reduce((a,c)=>a+c.v.length,0)}</span>`:'—'}</td>
   <td class="n">${x.comps?x.got+'/'+x.allVotes:'—'}</td>
@@ -536,12 +542,12 @@ function viewAdmin(){
  $('#out').onclick=()=>{adminPw=null;rows=[];try{sessionStorage.removeItem('laugh-eval-pw')}catch(_){};render()};
  $('#codes').onclick=async()=>{const box=$('#codesBox');
   try{ codes=codes||await rpc('eval26_admin_codigos',{p_clave:adminPw});
-   box.innerHTML=`<div class="card"><div class="row"><h3 class="sp">Códigos personales</h3><button class="btn gho" id="ccp">Copiar para Excel</button></div><p class="sub" style="font-size:14px">Mandale a cada persona solo el suyo, por privado.</p><div class="scroll"><table><thead><tr><th>Persona</th><th>Código</th></tr></thead><tbody>${codes.map(c=>`<tr><td>${esc((byKey(c.key)||{name:c.key}).name)}</td><td><b style="letter-spacing:.1em">${esc(c.codigo)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
-   $('#ccp').onclick=async()=>{try{await navigator.clipboard.writeText(codes.map(c=>(byKey(c.key)||{name:c.key}).name+'\t'+c.codigo).join('\n'));$('#ccp').textContent='Copiado ✓'}catch(e){$('#ccp').textContent='No se pudo copiar'}};
+   box.innerHTML=`<div class="card"><div class="row"><h3 class="sp">Códigos personales</h3><button class="btn gho" id="ccp">Copiar para Excel</button></div><p class="sub" style="font-size:14px">Mandale a cada persona solo el suyo, por privado.</p><div class="scroll"><table><thead><tr><th>Persona</th><th>Código</th></tr></thead><tbody>${codes.map(c=>`<tr><td>${esc((byKey(c.key)||{dn:c.key}).dn)}</td><td><b style="letter-spacing:.1em">${esc(c.codigo)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+   $('#ccp').onclick=async()=>{try{await navigator.clipboard.writeText(codes.map(c=>(byKey(c.key)||{dn:c.key}).dn+'\t'+c.codigo).join('\n'));$('#ccp').textContent='Copiado ✓'}catch(e){$('#ccp').textContent='No se pudo copiar'}};
   }catch(e){ box.innerHTML=`<div class="warn">${esc(errTxt(e))}</div>` } };
  app.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>{sel=tr.dataset.k;showDet(data);$('#det').scrollIntoView({behavior:'smooth'})});
  $('#csv').onclick=async()=>{const f=v=>v!=null?v.toFixed(2).replace('.',','):'';
-  const t=['Persona\tÁrea\tAutoevaluación\tFinal\tNivel\tPago individual %'].concat(data.map(x=>{const b=x.fin!=null?band(x.fin):null;return [x.p.name,x.p.team,x.B?'Sí':'No',f(x.fin),b?b[1]:'',b?b[2]:''].join('\t')})).join('\n');
+  const t=['Persona\tÁrea\tAutoevaluación\tFinal\tNivel\tPago individual %'].concat(data.map(x=>{const b=x.fin!=null?band(x.fin):null;return [x.p.dn,x.p.team,x.B?'Sí':'No',f(x.fin),b?b[1]:'',b?b[2]:''].join('\t')})).join('\n');
   try{await navigator.clipboard.writeText(t);$('#csv').textContent='Copiado ✓'}catch(e){$('#csv').textContent='No se pudo copiar'}};
  if(sel) showDet(data);
 }
@@ -562,10 +568,10 @@ function showDet(data){
  const asp=['cultura','compromiso','profesionalismo','proactividad','liderazgo'].filter(k=>(A&&A[k])||(x.B&&x.B.niveles[k]));
  const ex=(r,k)=>r?[(r.evidencia||{})[k],(r.ejemplos||{})[k+':0'],(r.ejemplos||{})[k+':1']].filter(x=>typeof x==='string'&&x.trim()):[];
  const b=x.fin!=null?band(x.fin):null;
- $('#det').innerHTML = `<div class="card"><div class="row"><h2 class="sp">${esc(x.p.name)}</h2>${b?`<span class="pill ${b[3]}">${b[1]} · ${x.fin.toFixed(2)} · cobra ${b[2]}%</span>`:''}</div>
+ $('#det').innerHTML = `<div class="card"><div class="row"><h2 class="sp">${esc(x.p.dn)}</h2>${b?`<span class="pill ${b[3]}">${b[1]} · ${x.fin.toFixed(2)} · cobra ${b[2]}%</span>`:''}</div>
  ${FLAGS[x.p.name]?`<div class="note" style="margin-top:10px">${esc(FLAGS[x.p.name])}</div>`:''}
  ${x.comps?`<h3 style="margin-top:14px">Cálculo</h3><div class="scroll"><table><thead><tr><th>Componente</th><th>Quién vota</th><th>Votos</th><th>Promedio</th><th>Peso plan</th><th>Peso aplicado</th></tr></thead><tbody>
-  ${x.comps.map(c=>`<tr><td><b>${esc(c.l)}</b></td><td>${c.k==='equipo'?'Equipo ('+c.v.length+')':esc(c.v.join(', '))}</td><td class="n">${c.valid.length}/${c.v.length}${c.votes.length>c.valid.length?' <small>('+(c.votes.length-c.valid.length)+' no trabajó)</small>':''}</td>
+  ${x.comps.map(c=>`<tr><td><b>${esc(c.l)}</b></td><td>${c.k==='equipo'?'Equipo ('+c.v.length+')':esc(c.v.map(dnOf).join(', '))}</td><td class="n">${c.valid.length}/${c.v.length}${c.votes.length>c.valid.length?' <small>('+(c.votes.length-c.valid.length)+' no trabajó)</small>':''}</td>
    <td class="n">${c.val!=null?c.val.toFixed(2):'—'}${c.val!=null&&!c.ok?' <small>no alcanza mínimo</small>':''}</td><td class="n">${c.w}%</td><td class="n">${c.ew?c.ew.toFixed(1).replace('.0','')+'%':'0%'}</td></tr>`).join('')}
  </tbody></table></div>`:''}
  ${asp.length?`<h3 style="margin-top:18px">Aspectos</h3><div class="cmp"><div class="h">Aspecto</div><div class="h">Autoevaluación</div><div class="h">Líder${As.length>1?'es (promedio)':''}</div>
@@ -579,8 +585,8 @@ function showDet(data){
    const per=def.items.map(q=>{const v=c.valid.map(r=>r.niveles[q.id]).filter(Boolean);return `<div><b>${esc(q.t)}</b></div><div>${v.length?lvTxt(mean(v)):'—'}</div><div>${v.length} voto${v.length===1?'':'s'}</div>`}).join('');
    return `<h3 style="margin-top:22px">${esc(c.l)}${c.k==='equipo'?' (anónimo)':''} · ${c.valid.length} voto${c.valid.length===1?'':'s'}</h3>
    ${c.valid.length?`<div class="cmp"><div class="h">Pregunta</div><div class="h">Promedio</div><div class="h">Votos</div>${per}</div>`:''}
-   ${c.valid.map(r=>{const who=c.k==='equipo'?'':esc((byKey(r.evaluador)||{}).name||'')+': ';const q=r.cierre||{};const parts=[q.ej&&'<b>Ejemplo:</b> '+esc(q.ej),q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor)].filter(Boolean);return (parts.length?`<div class="quote">${who}${parts.join('\n')}</div>`:'')+notes(x.p,r)}).join('')}`}).join(''):''}
- ${(()=>{const D=rows.filter(r=>r.fmt==='D'&&r.evaluado===x.p.key);return D.length?`<h3 style="margin-top:22px">Input transversal sin puntaje · ${D.length}</h3>`+D.map(r=>{const q=r.cierre||{};return `<div class="quote">${esc((byKey(r.evaluador)||{}).name||'')}: ${[q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor),'Lideró su parte: '+esc((r.opciones||{}).lidero||'—')+' · Visibilidad: '+esc((r.opciones||{}).visib||'—')].filter(Boolean).join('\n')}</div>`}).join(''):''})()}
+   ${c.valid.map(r=>{const who=c.k==='equipo'?'':esc((byKey(r.evaluador)||{}).dn||'')+': ';const q=r.cierre||{};const parts=[q.ej&&'<b>Ejemplo:</b> '+esc(q.ej),q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor)].filter(Boolean);return (parts.length?`<div class="quote">${who}${parts.join('\n')}</div>`:'')+notes(x.p,r)}).join('')}`}).join(''):''}
+ ${(()=>{const D=rows.filter(r=>r.fmt==='D'&&r.evaluado===x.p.key);return D.length?`<h3 style="margin-top:22px">Input transversal sin puntaje · ${D.length}</h3>`+D.map(r=>{const q=r.cierre||{};return `<div class="quote">${esc((byKey(r.evaluador)||{}).dn||'')}: ${[q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor),'Lideró su parte: '+esc((r.opciones||{}).lidero||'—')+' · Visibilidad: '+esc((r.opciones||{}).visib||'—')].filter(Boolean).join('\n')}</div>`}).join(''):''})()}
  </div>`;
 }
 
