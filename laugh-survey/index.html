@@ -114,7 +114,7 @@ const SUPABASE_URL = "https://iydqfrjsaxrlycomrnhg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_5MFOmYkJnNC8QPO__mO9xA_ewhOgeRF";
 {
 /* ---------- Escala ---------- */
-const LV = ['No logrado','En desarrollo','Sólido','Destacado','Referente'];
+const LV = ['Below Expectations','Developing','Meets Expectations','Exceeds Expectations','Role Model'];
 const FREQ = ['Siempre','A veces','Pocas veces'];
 
 /* ---------- Plantel: Plan de calibración 2026-2027 ---------- */
@@ -125,7 +125,7 @@ const P = [
  ['Javi García Fernández','CFO','Dirección'],
  ['Jochi Urdampilleta','Head of Studios','Studios'],
  ['Agustín Güemes','Head Comerciales','Comercial'],
- ['Tomás','Head Creatividad','Creatividad'],
+ ['Tomi Mastropietro','Head Creatividad','Creatividad','tomas'],
  ['Luqui','Creative Strategist','Creatividad'],
  ['Juan','Researcher','Creatividad'],
  ['Gonzalo Nardo','Head PM','PM'],
@@ -151,20 +151,20 @@ const P = [
  ['Juan Cruz Muñoz','Finanzas','Finanzas'],
  ['Tomás Colombres','Compras','Compras'],
  ['Benjamín Carneiro','Compras','Compras']
-].map(([name,puesto,team])=>({name,puesto,team,key:name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
+].map(([name,puesto,team,k])=>({name,puesto,team,key:k||name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
 
 /* rol de preguntas por persona; el resto usa los aspectos comunes hasta que estén sus preguntas */
 const ROLE_OF = {'Agustín Güemes':'head','Javi García Fernández':'head','Jochi Urdampilleta':'head','Facundo Daniele':'com','Dimas Gavina':'com','Ignacio Macintosh':'com','Julius':'com',
  'Tomy Núñez':'fin','Juan Cruz Muñoz':'fin','Tomás Colombres':'head','Benjamín Carneiro':'comp',
  'Sofía Lanús':'head','Clemente Chadwick':'pt','Bautista Ponzano':'pt','Miguel de Lucio':'pt','Domingo':'pt','Nacho Castro Arce':'pt',
- 'Tomás':'cs','Ine':'cs','Luqui':'cs','Juan':'est',
+ 'Tomi Mastropietro':'cs','Ine':'cs','Luqui':'cs','Juan':'est',
  'Gonzalo Nardo':'pm','Martina Iriarte':'pm','Cande Ize':'pm','Tomás Pereyra':'pm','Victoria Arcasti':'pm',
  'Wi':'dis','Cata':'dis','Iván':'dis','Guada Leguizamón':'guada','Albertina':'edi','Kito':'edi'};
 // Los pesos, quién vota a quién y las notas internas viven en Supabase:
 // el empleado recibe solo sus tareas y el admin recibe la tabla con la contraseña.
 const FMT = {lider:'A',pares:'C1',equipo:'C2',trans:'C3'};
 let SCHEME = {}, FLAGS = {}, myTasks = [];
-const HEAD_OF = {'Tomás':'creat','Gonzalo Nardo':'pmh','Wi':'arte','Agustín Güemes':'agus','Javi García Fernández':'javi','Tomás Colombres':'tcol','Nacho Castro Arce':'pt','Sofía Lanús':'pt'};
+const HEAD_OF = {'Tomi Mastropietro':'creat','Gonzalo Nardo':'pmh','Wi':'arte','Agustín Güemes':'agus','Javi García Fernández':'javi','Tomás Colombres':'tcol','Nacho Castro Arce':'pt','Sofía Lanús':'pt'};
 const EXTRA = {
  'Julius':'¿Cómo coordinó con Martu y el equipo Global?',
  'Victoria Arcasti':'¿Cómo gestionó a los proveedores? ¿Cumplió los calendarios?',
@@ -243,7 +243,7 @@ const ROLES = {
  resto:{t:'Dirección',prof:[],proa:[]}
 };
 ROLES.guada.prof = ROLES.dis.prof; ROLES.guada.proa = ROLES.dis.proa;
-const LEAD = [{q:'¿Cómo le fue al área frente a las metas para Sólido de su equipo?'},{q:'¿El equipo funcionó de forma que los proyectos que llevó en primera persona fueran excepcionales y no le quitaran tiempo para liderar?'},{q:'¿Acompañó y supervisó todos los proyectos de su equipo?'},{q:'¿Dio feedback constante? ¿Distribuyó bien la carga? ¿Quién de su equipo creció este año y cómo?'},{q:'¿Promovió que su equipo trabaje en conjunto con las otras áreas y lidere su parte en todas las etapas?'},{q:'¿Detectó a tiempo las necesidades de sumar gente? ¿Lideró esas búsquedas de forma eficiente y profesional?'}];
+const LEAD = [{q:'¿Cómo le fue al área frente a los objetivos de su equipo?'},{q:'¿El equipo funcionó de forma que los proyectos que llevó en primera persona fueran excepcionales y no le quitaran tiempo para liderar?'},{q:'¿Acompañó y supervisó todos los proyectos de su equipo?'},{q:'¿Dio feedback constante y distribuyó bien la carga de trabajo?'},{q:'¿Ayudó a crecer a las personas de su equipo?',txt:'¿Quién de su equipo creció este año y cómo?'},{q:'¿Promovió que su equipo trabaje en conjunto con las otras áreas y lidere su parte en todas las etapas?'},{q:'¿Detectó a tiempo las necesidades de sumar gente? ¿Lideró esas búsquedas de forma eficiente y profesional?'}];
 const LEAD_X = {creat:'¿Cómo evolucionaron la conversión de pitches, el rework y el ciclo en Creando? ¿Qué % de pitches tuvo owner creativo en Trello?',
  pmh:'¿Qué % de proyectos salió en fecha? ¿Cómo fueron el cost of sale y el margen del área? ¿Se cerraron los costos a tiempo? ¿Se evitaron cambios de mando a mitad de proyecto?',
  agus:'¿Cómo le fue al área frente al objetivo? ¿Distribuyó bien las cuentas? ¿Coordinó con Studios?',
@@ -350,7 +350,7 @@ function viewTasks(){
  <p class="sub">${esc(me.puesto)} · ${esc(me.team)}${socio?'':' · Preguntas de: '+esc(ROLES[rk].t)} · ${pend?pend+' pendiente'+(pend>1?'s':''):'Completaste todo ✓'}</p>
 
  ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Un nivel en cada pregunta, pensando en vos','B',me.key)}
- ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.fmt==='C3'?'Voto '+(v.etiqueta||'transversal')+': '+tg.name:v.etiqueta==='Dirección'?'Voto a '+tg.name+' (Dirección)':x[1]+tg.name),x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
+ ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.etiqueta==='Dirección'?'Voto a '+tg.name+' (Dirección)':v.fmt==='C3'?'Voto transversal: '+tg.name:x[1]+tg.name),x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
  $('#chg').onclick=()=>{me=null;code=null;myItems={};myTasks=[];try{sessionStorage.removeItem('laugh-eval-code')}catch(e){};render()};
  app.querySelectorAll('.task').forEach(el=>el.onclick=()=>{ if(el.dataset.lock) return; openForm(el.dataset.fmt, el.dataset.tg, el.dataset.cl) });
 }
@@ -359,11 +359,17 @@ function openForm(fmt, tgKey, cl){
  render(); scrollTo(0,0);
 }
 
-function qLevel(qid,text,dato){
+const EXT_TXT='Elegiste un extremo: contá por qué, con un ejemplo concreto.';
+function extBox(qid){ const v=form.data.lv[qid]; if(v!==1&&v!==5) return '';
+ return `<div class="ex"><label>${EXT_TXT}</label><textarea data-ev="x:${qid}" placeholder="Obligatorio">${esc(form.data.ev['x:'+qid])}</textarea></div>` }
+function qLevel(qid,text,txt){
  const v=form.data.lv[qid];
  return `<div class="lvl"><div class="lab" style="opacity:1;font-size:15px;font-weight:600">${esc(text)}</div>
- <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${qid}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div></div>`;
+ <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${qid}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div>
+ ${txt?`<div class="ex"><label>${esc(txt)}</label><textarea data-ev="t:${qid}" placeholder="Opcional">${esc(form.data.ev['t:'+qid])}</textarea></div>`:''}${extBox(qid)}</div>`;
 }
+const YO={"¿Cómo colabora con su equipo y con las otras áreas?": "¿Cómo colaboro con mi equipo y con las otras áreas?", "¿Plantea sus diferencias o su malestar por los canales adecuados, y no en espacios comunes?": "¿Planteo mis diferencias o mi malestar por los canales adecuados, y no en espacios comunes?", "¿Aporta a un buen clima de trabajo y está alineado con los valores de Laugh (pasión, energía, creatividad y humildad)?": "¿Aporto a un buen clima de trabajo y estoy alineado con los valores de Laugh (pasión, energía, creatividad y humildad)?", "¿Cómo respondió en los picos de trabajo (rodajes, entregas, briefs, pitches)? ¿Es puntual?": "¿Cómo respondí en los picos de trabajo (rodajes, entregas, briefs, pitches)? ¿Soy puntual?", "¿Asumió responsabilidades más allá de su rol?": "¿Asumí responsabilidades más allá de mi rol?", "¿Lidera la parte del proyecto que le corresponde a su área en todas las etapas, desde Creando hasta el cierre, sin dejar al PM/Arte o Creativo como único responsable?": "¿Lidero la parte del proyecto que le corresponde a mi área en todas las etapas, desde Creando hasta el cierre, sin dejar al PM/Arte o Creativo como único responsable?", "¿Usa y mantiene actualizadas las herramientas de trabajo: Trello, Miro, acuerdos, presentaciones, minutas, status diario de los proyectos?": "¿Uso y mantengo actualizadas las herramientas de trabajo: Trello, Miro, acuerdos, presentaciones, minutas, status diario de los proyectos?", "¿Da visibilidad de sus procesos y de la información, de forma que cualquiera del equipo pueda seguir un proyecto?": "¿Doy visibilidad de mis procesos y de la información, de forma que cualquiera del equipo pueda seguir un proyecto?", "¿Qué tan bien cumplió el área los objetivos del año (ventas, margen, presupuesto o metas, según corresponda)?": "¿Qué tan bien cumplió mi área los objetivos del año (ventas, margen, presupuesto o metas, según corresponda)?", "¿Con qué constancia entregó en fecha los reportes, cierres y/o compromisos con socios y otras áreas?": "¿Con qué constancia entregué en fecha los reportes, cierres y/o compromisos con socios y otras áreas?", "¿Qué tan ordenada está su área (procesos claros, roles definidos e información documentada)?": "¿Qué tan ordenada está mi área (procesos claros, roles definidos e información documentada)?", "¿Qué tan bien gestionó los recursos del área (presupuesto, costos y carga del equipo)?": "¿Qué tan bien gestioné los recursos del área (presupuesto, costos y carga del equipo)?", "¿Resolvió los problemas de su área? ¿Escaló a tiempo lo que correspondía?": "¿Resolví los problemas de mi área? ¿Escalé a tiempo lo que correspondía?", "¿Coordinó con las otras áreas para que los proyectos avanzaran sin fricciones?": "¿Coordiné con las otras áreas para que los proyectos avanzaran sin fricciones?", "¿Anticipó riesgos (caja, margen, clientes o equipo) y propuso soluciones antes de que se volvieran problemas?": "¿Anticipé riesgos (caja, margen, clientes o equipo) y propuse soluciones antes de que se volvieran problemas?", "¿Impulsó mejoras de procesos, herramientas o automatizaciones en su área o en la compañía?": "¿Impulsé mejoras de procesos, herramientas o automatizaciones en mi área o en la compañía?", "¿Detectó oportunidades nuevas (negocios, clientes, ahorros o eficiencias) y las llevó adelante?": "¿Detecté oportunidades nuevas (negocios, clientes, ahorros o eficiencias) y las llevé adelante?", "¿Aportó a la estrategia de Laugh más allá de su área?": "¿Aporté a la estrategia de Laugh más allá de mi área?", "¿Cómo le fue al área frente a los objetivos de su equipo?": "¿Cómo le fue a mi área frente a los objetivos del equipo?", "¿El equipo funcionó de forma que los proyectos que llevó en primera persona fueran excepcionales y no le quitaran tiempo para liderar?": "¿Mi equipo funcionó de forma que los proyectos que llevé en primera persona fueran excepcionales y no me quitaran tiempo para liderar?", "¿Acompañó y supervisó todos los proyectos de su equipo?": "¿Acompañé y supervisé todos los proyectos de mi equipo?", "¿Dio feedback constante y distribuyó bien la carga de trabajo?": "¿Di feedback constante y distribuí bien la carga de trabajo?", "¿Ayudó a crecer a las personas de su equipo?": "¿Ayudé a crecer a las personas de mi equipo?", "¿Quién de su equipo creció este año y cómo?": "¿Quién de mi equipo creció este año y cómo?", "¿Promovió que su equipo trabaje en conjunto con las otras áreas y lidere su parte en todas las etapas?": "¿Promoví que mi equipo trabaje en conjunto con las otras áreas y lidere su parte en todas las etapas?", "¿Detectó a tiempo las necesidades de sumar gente? ¿Lideró esas búsquedas de forma eficiente y profesional?": "¿Detecté a tiempo las necesidades de sumar gente? ¿Lideré esas búsquedas de forma eficiente y profesional?", "¿El flujo de caja y los reportes a socios estuvieron en fecha? ¿Cómo se desarrolló el equipo?": "¿El flujo de caja y los reportes a socios estuvieron en fecha? ¿Cómo se desarrolló mi equipo?", "¿Cómo le fue al área frente al objetivo? ¿Distribuyó bien las cuentas? ¿Coordinó con Studios?": "¿Cómo le fue a mi área frente al objetivo? ¿Distribuí bien las cuentas? ¿Coordiné con Studios?", "¿Entregó las propuestas en fecha?": "¿Entregué las propuestas en fecha?", "¿Cuántas rondas de rework tuvo antes de mostrar a PM y comercial?": "¿Cuántas rondas de rework tuve antes de mostrar a PM y comercial?", "¿Cómo convirtieron los briefs formales donde fue owner?": "¿Cómo convirtieron los briefs formales donde fui owner?", "¿Llega al deadline con la tarea hecha y revisada, o al límite?": "¿Llego al deadline con la tarea hecha y revisada, o al límite?", "¿Cómo se calificó el resultado creativo de sus proyectos?": "¿Cómo se calificó el resultado creativo de mis proyectos?", "¿Propuso ideas o mejoras al proceso creativo sin que se las pidieran?": "¿Propuse ideas o mejoras al proceso creativo sin que me las pidieran?", "¿Incorporó nuevas herramientas, por ejemplo IA?": "¿Incorporé nuevas herramientas, por ejemplo IA?", "¿Cómo evolucionaron la conversión de pitches, el rework y el ciclo en Creando? ¿Qué % de pitches tuvo owner creativo en Trello?": "¿Cómo evolucionaron la conversión de pitches, el rework y el ciclo en Creando? ¿Qué % de pitches tuvo owner creativo en Trello?", "¿Entregó en fecha?": "¿Entregué en fecha?", "¿Qué aporte estratégico hizo a las propuestas? ¿Sus insights llegaron a la idea final?": "¿Qué aporte estratégico hice a las propuestas? ¿Mis insights llegaron a la idea final?", "¿Cómo convirtieron los pitches donde participó?": "¿Cómo convirtieron los pitches donde participé?", "¿Qué dicen los creativos sobre la utilidad de su trabajo?": "¿Qué dicen los creativos sobre la utilidad de mi trabajo?", "¿Compartió tendencias o insights sin que se los pidieran? ¿Sumó nuevas fuentes o herramientas?": "¿Compartí tendencias o insights sin que me los pidieran? ¿Sumé nuevas fuentes o herramientas?", "¿Cumplió los timings en pre, pro y post, de cara al cliente y puertas adentro?": "¿Cumplí los timings en pre, pro y post, de cara al cliente y puertas adentro?", "¿Cumplió el margen esperado? ¿Cerró acuerdos sin asumir extras in-house?": "¿Cumplí el margen esperado? ¿Cerré acuerdos sin asumir extras in-house?", "¿Hizo los cierres de costos y reportes de cierre a tiempo?": "¿Hice los cierres de costos y reportes de cierre a tiempo?", "¿Completó la planilla de feedback de post y documentó allí todos los cambios en los cortes?": "¿Completé la planilla de feedback de post y documenté allí todos los cambios en los cortes?", "¿Documentó la información de los proyectos?": "¿Documenté la información de los proyectos?", "¿Anticipó y comunicó riesgos a tiempo? ¿Propuso mejoras de proceso o templates?": "¿Anticipé y comuniqué riesgos a tiempo? ¿Propuse mejoras de proceso o templates?", "¿Qué % de proyectos salió en fecha? ¿Cómo fueron el cost of sale y el margen del área? ¿Se cerraron los costos a tiempo? ¿Se evitaron cambios de mando a mitad de proyecto?": "¿Qué % de proyectos salió en fecha? ¿Cómo fueron el cost of sale y el margen de mi área? ¿Se cerraron los costos a tiempo? ¿Se evitaron cambios de mando a mitad de proyecto?", "¿Cómo coordinó entre zonas horarias y equipos? ¿Cómo evalúa el cliente global su trabajo (input de Alex)?": "¿Cómo coordiné entre zonas horarias y equipos? ¿Cómo evalúa el cliente global mi trabajo?", "¿Cómo gestionó a los proveedores y la producción local en México? ¿Cumplió los calendarios?": "¿Cómo gestioné a los proveedores y la producción local en México? ¿Cumplí los calendarios?", "¿Cumplió el calendario de coberturas? ¿Entregó en caliente a tiempo (meta: 95% o más)? ¿Cómo fue el margen por cobertura? ¿Cómo avanzó Coberturas como vertical?": "¿Cumplí el calendario de coberturas? ¿Entregué en caliente a tiempo (meta: 95% o más)? ¿Cómo fue el margen por cobertura? ¿Cómo avanzó Coberturas como vertical?", "¿Cómo gestionó a los proveedores? ¿Cumplió los calendarios?": "¿Cómo gestioné a los proveedores? ¿Cumplí los calendarios?", "¿Planifica y anticipa el trabajo?": "¿Planifico y anticipo el trabajo?", "¿Entrega sus trabajos respetando los tiempos de los procesos de las áreas involucradas (diseño, audiovisual, CM)?": "¿Entrego mis trabajos respetando los tiempos de los procesos de las áreas involucradas (diseño, audiovisual, CM)?", "¿Cumple con los tiempos y plazos requeridos por el cliente?": "¿Cumplo con los tiempos y plazos requeridos por el cliente?", "¿Lleva sus tareas de forma independiente y autónoma, sin necesidad de supervisión o reclamos de entregas?": "¿Llevo mis tareas de forma independiente y autónoma, sin necesidad de supervisión o reclamos de entregas?", "¿Cómo evalúa el cliente su trabajo?": "¿Cómo evalúa el cliente mi trabajo?", "¿Se muestra abierto a participar de nuevos proyectos?": "¿Me muestro abierto a participar de nuevos proyectos?", "¿Propone nuevas ideas de contenido o plataformas?": "¿Propongo nuevas ideas de contenido o plataformas?", "¿Propone mejoras en reportes o nuevas herramientas que ayuden a optimizar tiempos?": "¿Propongo mejoras en reportes o nuevas herramientas que ayuden a optimizar tiempos?", "¿Cómo le fue al área? ¿Acompañaron los proyectos y desarrollaron a Clemente y Bautista?": "¿Cómo le fue a mi área? ¿Acompañé los proyectos y desarrollé a Clemente y Bautista?", "¿Entregó las piezas en fecha?": "¿Entregué las piezas en fecha?", "¿Cuántas rondas de corrección tuvo por pieza? ¿Hubo rework?": "¿Cuántas rondas de corrección tuve por pieza? ¿Hubo rework?", "¿Trabajó sobre ideas aprobadas y respetó los sistemas visuales y las guías de marca?": "¿Trabajé sobre ideas aprobadas y respeté los sistemas visuales y las guías de marca?", "¿Desarrolló trabajos in-house en lugar de sacarlos a producción externa?": "¿Desarrollé trabajos in-house en lugar de sacarlos a producción externa?", "¿Hizo propuestas visuales que sumaron al proyecto? ¿Incorporó nuevas herramientas, por ejemplo IA?": "¿Hice propuestas visuales que sumaron al proyecto? ¿Incorporé nuevas herramientas, por ejemplo IA?", "¿Se cumplieron los plazos del área? ¿Cómo estuvo la carga frente a la capacidad? ¿Los pedidos llegaron con brief y tiempo? ¿Cómo avanzaron los proyectos internos? ¿El equipo lideró la post y avanzó la formación de Kito y Albertina?": "¿Se cumplieron los plazos de mi área? ¿Cómo estuvo la carga frente a la capacidad? ¿Los pedidos llegaron con brief y tiempo? ¿Cómo avanzaron los proyectos internos? ¿Mi equipo lideró la post y avanzó la formación de Kito y Albertina?", "¿Entregó los cortes en fecha?": "¿Entregué los cortes en fecha?", "¿Cuántas rondas de feedback tuvo por corte? ¿Quedaron puntos sin aplicar?": "¿Cuántas rondas de feedback tuve por corte? ¿Quedaron puntos sin aplicar?", "¿Las entregas salieron sin errores técnicos?": "¿Mis entregas salieron sin errores técnicos?", "¿Desarrolló trabajos in-house?": "¿Desarrollé trabajos in-house?", "¿Propuso soluciones de edición o anticipó versiones y formatos? ¿Mejoró los procesos de post en general?": "¿Propuse soluciones de edición o anticipé versiones y formatos? ¿Mejoré los procesos de post en general?", "¿Cómo avanzó en la coordinación de postproducciones?": "¿Cómo avancé en la coordinación de postproducciones?", "¿Qué tan cerca estuvo de su objetivo anual de ventas?": "¿Qué tan cerca estuve de mi objetivo anual de ventas?", "¿Cómo fue el margen de los proyectos que vendió?": "¿Cómo fue el margen de los proyectos que vendí?", "¿Cuánto convirtieron los pitches y propuestas en los que participó?": "¿Cuánto convirtieron los pitches y propuestas en los que participé?", "¿Con qué constancia cobró en fecha a sus clientes?": "¿Con qué constancia cobré en fecha a mis clientes?", "¿Habla de condiciones y términos de pago con los clientes?": "¿Hablo de condiciones y términos de pago con los clientes?", "¿Qué tan completos y a tiempo llegaron sus briefs a Studios?": "¿Qué tan completos y a tiempo llegaron mis briefs a Studios?", "¿Con qué constancia mantuvo el Trello y el pipeline actualizados?": "¿Con qué constancia mantuve el Trello y el pipeline actualizados?", "¿Cuánto retuvo y desarrolló su cartera de clientes?": "¿Cuánto retuve y desarrollé mi cartera de clientes?", "¿Cuántos clientes o negocios nuevos generó?": "¿Cuántos clientes o negocios nuevos generé?", "¿Cuánto amplió la venta en cuentas que ya teníamos (upselling o cross-selling)?": "¿Cuánto amplié la venta en cuentas que ya teníamos (upselling o cross-selling)?", "¿Qué tan bien conoce a sus clientes (negocio, objetivos, quién decide)?": "¿Qué tan bien conozco a mis clientes (negocio, objetivos, quién decide)?", "¿Cómo maneja las negociaciones difíciles (precio, plazos, reclamos) sin descuidar ni el margen ni la relación?": "¿Cómo manejo las negociaciones difíciles (precio, plazos, reclamos) sin descuidar ni el margen ni la relación?", "¿Qué tan bien gestiona las expectativas del cliente? ¿Promete lo que Studios puede cumplir?": "¿Qué tan bien gestiono las expectativas del cliente? ¿Prometo lo que Studios puede cumplir?", "¿Cómo recibe el feedback? ¿Analiza por qué se perdió un pitch y aplica lo que aprendió?": "¿Cómo recibo el feedback? ¿Analizo por qué se perdió un pitch y aplico lo que aprendí?", "¿Cuánto acompaña los proyectos después de venderlos?": "¿Cuánto acompaño los proyectos después de venderlos?", "¿Qué tan seguido detecta oportunidades antes de que llegue un brief formal?": "¿Qué tan seguido detecto oportunidades antes de que llegue un brief formal?", "¿Cuánto aporta información del mercado, de la competencia o de tendencias al equipo?": "¿Cuánto aporto información del mercado, de la competencia o de tendencias al equipo?", "¿Propuso mejoras al proceso comercial (templates, pricing, seguimiento, uso de IA)?": "¿Propuse mejoras al proceso comercial (templates, pricing, seguimiento, uso de IA)?", "¿Cómo respondió en los picos propios del área (pitches simultáneos, cierre de año, viajes)?": "¿Cómo respondí en los picos propios del área (pitches simultáneos, cierre de año, viajes)?", "¿Hizo los cierres y reportes a socios en fecha?": "¿Hice los cierres y reportes a socios en fecha?", "¿La facturación y las cobranzas están al día? ¿Se hicieron los reclamos y el seguimiento en tiempo y forma?": "¿Tengo la facturación y las cobranzas al día? ¿Hice los reclamos y el seguimiento en tiempo y forma?", "¿Las conciliaciones salieron sin errores? ¿Los pagos se hicieron en fecha?": "¿Mis conciliaciones salieron sin errores? ¿Hice los pagos en fecha?", "¿Cumplió con las presentaciones legales (balance, libros, etc.)?": "¿Cumplí con las presentaciones legales (balance, libros, etc.)?", "¿Generó ganancias financieras (intereses, impuestos, etc.)?": "¿Generé ganancias financieras (intereses, impuestos, etc.)?", "¿Propuso mejoras o automatizaciones? ¿Alertó a tiempo sobre desvíos de caja o margen?": "¿Propuse mejoras o automatizaciones? ¿Alerté a tiempo sobre desvíos de caja o margen?", "¿Cómo acompañó y desarrolló a Benja?": "¿Cómo acompañé y desarrollé a Benja?", "¿Cuánto tardó en responder los pedidos?": "¿Cuánto tardé en responder los pedidos?", "¿Comparó cotizaciones en cada compra?": "¿Comparé cotizaciones en cada compra?", "¿Logró ahorrar contra el presupuesto?": "¿Logré ahorrar contra el presupuesto?", "¿Coordinó los pagos a proveedores con Finanzas?": "¿Coordiné los pagos a proveedores con Finanzas?", "¿Se cumplieron los procesos de compras?": "¿Cumplí los procesos de compras?", "¿Se generaron ahorros en compras?": "¿Generé ahorros en compras?", "¿Generó informes de márgenes por campaña (real vs. presupuestado)?": "¿Generé informes de márgenes por campaña (real vs. presupuestado)?", "¿Sumó proveedores o consiguió mejores condiciones? ¿Mejoró el proceso de compras?": "¿Sumé proveedores o conseguí mejores condiciones? ¿Mejoré el proceso de compras?", "¿Propuso mejoras en los procesos?": "¿Propuse mejoras en los procesos?"};
+const yo=t=>YO[t]||t;
 function viewForm(){
  const {fmt,target}=form;
  if(fmt[0]==='C'||fmt==='D') return viewC();
@@ -371,10 +377,10 @@ function viewForm(){
  const self = fmt==='B';
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
  <h1 class="title" style="margin-top:16px">${self?'Autoevaluación':'Evaluación a '+esc(target.name)}</h1>
- <p class="sub">${self?'Respondé pensando en vos. ':''}Elegí un nivel en cada pregunta, de No logrado a Referente.</p>
+ <p class="sub">${self?'Respondé en primera persona, pensando en vos. ':''}Elegí un nivel en cada pregunta.</p>
  ${role.note?`<div class="note">${esc(role.note)}</div>`:''}
  ${aspects.map(a=>`<section class="asp"><h2>${esc(a.t)}</h2>${a.sub?`<p>${esc(a.sub)}</p>`:''}</section>
-  ${a.items.map((it,i)=>qLevel(a.id+':'+i,it.q,it.d)).join('')}
+  ${a.items.map((it,i)=>qLevel(a.id+':'+i,self?yo(it.q):it.q,self&&it.txt?yo(it.txt):it.txt)).join('')}
   <textarea data-ev="${a.id}" placeholder="Comentario o ejemplo sobre ${esc(a.t.toLowerCase())} (opcional)" style="margin-bottom:8px">${esc(form.data.ev[a.id])}</textarea>`).join('')}
  ${(()=>{const rs=aspects.map(a=>{const v=a.items.map((_,i)=>form.data.lv[a.id+':'+i]).filter(Boolean);const m=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;
    return `<div class="sumrow"><b>${esc(a.t)}</b><span>${v.length}/${a.items.length}</span><span></span><span class="pill">${m!=null?LV[Math.round(m)-1]:'—'}</span></div>`}).join('');
@@ -386,13 +392,13 @@ function viewForm(){
 function qBlock(q){
  const v=form.data.lv[q.id];
  return `<div class="lvl"><div class="lab" style="opacity:1;font-size:15px;font-weight:600">${esc(q.q)}</div>
- <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${q.id}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div></div>`;
+ <div class="scale">${LV.map((l,i)=>`<button type="button" data-a="${q.id}" data-v="${i+1}" class="${v===i+1?'sel':''} ${v>i+1?'fill':''}"><i></i>${l}</button>`).join('')}</div>${extBox(q.id)}</div>`;
 }
 function viewC(){
  const {fmt}=form, def=form.cl==='Dirección'?CQ.CS:CQ[fmt], g=GROUP(me);
  const others = P.filter(p=>GROUP(p)!==g && p.team!=='Dirección' && p.name!==me.name).sort((a,b)=>a.name.localeCompare(b.name));
  app.innerHTML = `<button class="btn gho" id="back">← Volver</button>
- <h1 class="title" style="margin-top:16px">${form.cl==='Dirección'?'Voto a '+esc(form.target.name):(fmt==='C3'?'Voto '+esc(form.cl||'transversal'):esc(def.t))+(form.target&&fmt!=='D'?': '+esc(form.target.name):'')}</h1>
+ <h1 class="title" style="margin-top:16px">${form.cl==='Dirección'?'Voto a '+esc(form.target.name):(fmt==='C3'?'Voto transversal':esc(def.t))+(form.target&&fmt!=='D'?': '+esc(form.target.name):'')}</h1>
  <p class="sub">${fmt==='D'?'':'Elegí un nivel en cada pregunta.'}</p>
  ${fmt==='C2'?(form.cl==='Dirección'?'<div class="note">🔒 Voto anónimo: no se ve quién votó.</div>':'<div class="note">🔒 Voto anónimo: tu líder no ve quién votó.</div>'):''}
  ${fmt==='D'?`<div class="card"><p class="q">¿Sobre quién querés dar input?</p><select id="dt"><option value="">Elegí una persona…</option>${others.map(p=>{const dn=sent('D__'+me.key+'__'+p.key);return `<option value="${p.key}" ${dn?'disabled':''} ${form.target&&form.target.key===p.key?'selected':''}>${esc(p.name)} · ${esc(p.team)}${dn?' (ya votado)':''}</option>`}).join('')}</select></div>`:''}
@@ -426,10 +432,12 @@ async function submit(aspects){
   if(!(d.ci.bien||'').trim() && !(d.ci.mejor||'').trim()) errs.push('Escribí al menos qué hizo bien o qué podría mejorar.');
  } else if(form.fmt[0]==='C'){
   if(!form.target) errs.push('Elegí sobre quién votás.');
-  if(!d.skip) (form.cl==='Dirección'?CQ.CS:CQ[form.fmt]).items.forEach(q=>{ if(!d.lv[q.id]) errs.push('Falta el nivel de '+q.t+'.') });
+  if(!d.skip) (form.cl==='Dirección'?CQ.CS:CQ[form.fmt]).items.forEach(q=>{ if(!d.lv[q.id]) errs.push('Falta el nivel de '+q.t+'.'); else if((d.lv[q.id]===1||d.lv[q.id]===5)&&!(d.ev['x:'+q.id]||'').trim()) errs.push(q.t+': contá por qué elegiste '+LV[d.lv[q.id]-1]+'.') });
  } else {
   aspects.forEach(a=>{const miss=a.items.filter((_,i)=>!d.lv[a.id+':'+i]).length;
-   if(miss) errs.push(a.t+': falta'+(miss>1?'n ':' ')+miss+' pregunta'+(miss>1?'s':'')+' por responder.');});
+   if(miss) errs.push(a.t+': falta'+(miss>1?'n ':' ')+miss+' pregunta'+(miss>1?'s':'')+' por responder.');
+   const ext=a.items.filter((_,i)=>{const v=d.lv[a.id+':'+i];return (v===1||v===5)&&!(d.ev['x:'+a.id+':'+i]||'').trim()}).length;
+   if(ext) errs.push(a.t+': contá por qué en '+ext+' pregunta'+(ext>1?'s':'')+' con Below Expectations o Role Model.');});
  }
  if(errs.length){msg.innerHTML=`<div class="warn">${errs.map(esc).join('<br>')}</div>`;return}
  const id = form.fmt+'__'+me.key+'__'+form.target.key;
@@ -459,12 +467,12 @@ const lvTxt=v=>LV[Math.min(5,Math.max(1,Math.round(v)))-1]+(Number.isInteger(v)?
 const voteAvg = r=>mean(Object.values(r.niveles||{}));
 function avgLv(list){const o={};list.forEach(r=>Object.entries(r.niveles||{}).forEach(([k,v])=>{(o[k]=o[k]||[]).push(v)}));const m={};Object.entries(o).forEach(([k,v])=>m[k]=mean(v));return m}
 /* conversión del plan (sección 5) */
-const BANDS=[[4.5,'Referente',100,'ok','Role Model'],[4,'Destacado',50,'ok','Exceeds Expectations'],[3,'Sólido',0,'','Meets Expectations'],[2,'En desarrollo',0,'bad','Developing'],[0,'No logrado',0,'bad','Below Expectations']];
+const BANDS=[[4.5,'Role Model',100,'ok',''],[4,'Exceeds Expectations',50,'ok',''],[3,'Meets Expectations',0,'',''],[2,'Developing',0,'bad',''],[0,'Below Expectations',0,'bad','']];
 const band = v=>BANDS.find(b=>v>=b[0]);
 function compute(p){
  const sc=SCHEME[p.name]; if(!sc) return null;
  const comps=sc.map(c=>{
-  const fmt=FMT[c.k];
+  const fmt=c.fmt||FMT[c.k];
   const votes=fmt==='C2' ? rows.filter(r=>r.fmt==='C2'&&r.evaluado===p.key) : c.v.map(n=>{const vp=byName(n);return vp&&rows.find(r=>r.fmt===fmt&&r.evaluado===p.key&&r.evaluador===vp.key)}).filter(Boolean);
   const valid=votes.filter(r=>!r.skip);
   const min=c.k==='lider'?c.v.length:1;
@@ -507,10 +515,10 @@ function viewAdmin(){
   <div class="stat"><b>${data.filter(x=>x.B).length}/${ev.length}</b><span>autoevaluaciones</span><div class="bar"><i style="width:${ev.length?data.filter(x=>x.B).length/ev.length*100:0}%"></i></div></div>
   <div class="stat"><b>${closed.length}/${ev.length}</b><span>con evaluación de líder completa</span><div class="bar"><i style="width:${ev.length?closed.length/ev.length*100:0}%"></i></div></div>
   <div class="stat"><b>${rows.filter(r=>r.fmt!=='B'&&r.fmt!=='D').length}</b><span>votos recibidos</span></div>
-  <div class="stat"><b>${closed.filter(x=>x.fin>=4&&!isPart(x)).length}</b><span>cobran componente individual (Destacado o más)</span></div>
+  <div class="stat"><b>${closed.filter(x=>x.fin>=4&&!isPart(x)).length}</b><span>cobran componente individual (Exceeds o más)</span></div>
  </div>
  <div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp">Conversión a bono individual</h3></div>
- <div class="map">${dist.map(([b,n])=>`<div><span>${b[1]} (${b[4]}) · ${b[0]?(b[0]===4.5?'4,5 a 5':b[0]===4?'4 a 4,4':b[0]===3?'3 a 3,9':'2 a 2,9'):'menos de 2'}</span><b>${b[2]}%</b> del individual · ${n} persona${n===1?'':'s'}</div>`).join('')}</div></div>
+ <div class="map">${dist.map(([b,n])=>`<div><span>${b[1]} · ${b[0]?(b[0]===4.5?'4,5 a 5':b[0]===4?'4 a 4,4':b[0]===3?'3 a 3,9':'2 a 2,9'):'menos de 2'}</span><b>${b[2]}%</b> del individual · ${n} persona${n===1?'':'s'}</div>`).join('')}</div></div>
  <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="fm" ${finalMode?'checked':''}> Votación cerrada: tomar los resultados como finales aunque falten votos (su peso pasa al líder)</label>
  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Persona</th><th>Ingresó</th><th>Área</th><th>Auto</th><th>Líder</th><th>Votos</th><th>Final</th><th>Nivel</th><th>Pago ind.</th></tr></thead><tbody>
  ${data.map(x=>{const b=x.fin!=null?band(x.fin):null;return `<tr class="cl" data-k="${x.p.key}"><td><b>${esc(x.p.name)}</b></td><td>${codesUsed[x.p.key]?'<span class="pill ok">Sí</span>':'<span class="pill">No</span>'}</td><td>${esc(x.p.team)}</td>
@@ -537,6 +545,16 @@ function viewAdmin(){
   try{await navigator.clipboard.writeText(t);$('#csv').textContent='Copiado ✓'}catch(e){$('#csv').textContent='No se pudo copiar'}};
  if(sel) showDet(data);
 }
+function qText(p,key){
+ const k=key.slice(2), parts=k.split(':');
+ if(parts.length===2){ const a=aspectsFor(p).aspects.find(a=>a.id===parts[0]); return a&&a.items[+parts[1]]?a.items[+parts[1]].q:k }
+ const q=[...CQ.C1.items,...CQ.C2.items,...CQ.C3.items,...CQ.CS.items].find(q=>q.id===k); return q?q.q:k;
+}
+function notes(p,r){
+ const ev=r.evidencia||{}, lv=r.preguntas||r.niveles||{};
+ return Object.keys(ev).filter(k=>/^[xt]:/.test(k)&&String(ev[k]).trim()).map(k=>{const v=lv[k.slice(2)];
+  return `<div class="quote"><b>${esc(qText(p,k))}</b>${k[0]==='x'&&v?` · ${esc(LV[v-1])}`:''}\n${esc(ev[k])}</div>`}).join('');
+}
 function showDet(data){
  const x=data.find(d=>d.p.key===sel); if(!x) return;
  const As=x.comps?x.comps.filter(c=>c.k==='lider').flatMap(c=>c.valid):[];
@@ -555,12 +573,13 @@ function showDet(data){
  ${As.map(L=>{const g=(Object.values(L.niveles).length?Object.entries(L.niveles):[]).filter(([k,v])=>[...asp].includes(k));const spread=As.length>1?asp.filter(k=>{const v=As.map(r=>r.niveles[k]).filter(Boolean);return v.length>1&&Math.max(...v)-Math.min(...v)>1}):[];return `<h3 style="margin-top:18px">De ${esc((byKey(L.evaluador)||{}).name||'líder')}</h3>
   ${spread.length?`<div class="warn">Diferencia de más de 1 punto entre líderes en: ${esc(spread.join(', '))}. Se conversa en la reunión de alineación.</div>`:''}
   ${asp.flatMap(k=>ex(L,k).map(t=>`<div class="quote"><b>${k}:</b> ${esc(t)}</div>`)).join('')}
+  ${notes(x.p,L)}
 `}).join('')}
- ${x.comps?x.comps.filter(c=>c.k!=='lider').map(c=>{const def=c.l==='Dirección'?CQ.CS:CQ[c.fmt];
+ ${x.comps?x.comps.filter(c=>c.k!=='lider').map(c=>{const def=c.l==='Dirección'?CQ.CS:c.fmt==='A'?{items:['cultura','compromiso','profesionalismo','proactividad','liderazgo'].map(id=>({id,t:id[0].toUpperCase()+id.slice(1)}))}:CQ[c.fmt];
    const per=def.items.map(q=>{const v=c.valid.map(r=>r.niveles[q.id]).filter(Boolean);return `<div><b>${esc(q.t)}</b></div><div>${v.length?lvTxt(mean(v)):'—'}</div><div>${v.length} voto${v.length===1?'':'s'}</div>`}).join('');
    return `<h3 style="margin-top:22px">${esc(c.l)}${c.k==='equipo'?' (anónimo)':''} · ${c.valid.length} voto${c.valid.length===1?'':'s'}</h3>
    ${c.valid.length?`<div class="cmp"><div class="h">Pregunta</div><div class="h">Promedio</div><div class="h">Votos</div>${per}</div>`:''}
-   ${c.valid.map(r=>{const who=c.k==='equipo'?'':esc((byKey(r.evaluador)||{}).name||'')+': ';const q=r.cierre||{};const parts=[q.ej&&'<b>Ejemplo:</b> '+esc(q.ej),q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor)].filter(Boolean);return parts.length?`<div class="quote">${who}${parts.join('\n')}</div>`:''}).join('')}`}).join(''):''}
+   ${c.valid.map(r=>{const who=c.k==='equipo'?'':esc((byKey(r.evaluador)||{}).name||'')+': ';const q=r.cierre||{};const parts=[q.ej&&'<b>Ejemplo:</b> '+esc(q.ej),q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor)].filter(Boolean);return (parts.length?`<div class="quote">${who}${parts.join('\n')}</div>`:'')+notes(x.p,r)}).join('')}`}).join(''):''}
  ${(()=>{const D=rows.filter(r=>r.fmt==='D'&&r.evaluado===x.p.key);return D.length?`<h3 style="margin-top:22px">Input transversal sin puntaje · ${D.length}</h3>`+D.map(r=>{const q=r.cierre||{};return `<div class="quote">${esc((byKey(r.evaluador)||{}).name||'')}: ${[q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor),'Lideró su parte: '+esc((r.opciones||{}).lidero||'—')+' · Visibilidad: '+esc((r.opciones||{}).visib||'—')].filter(Boolean).join('\n')}</div>`}).join(''):''})()}
  </div>`;
 }
