@@ -152,11 +152,9 @@ const P = [
  ['Tomás Colombres','Compras','Compras'],
  ['Benjamín Carneiro','Compras','Compras']
 ].map(([name,puesto,team,k])=>({name,puesto,team,key:k||name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
-/* apodo para mostrar: "Apodo (Nombre Apellido)" */
-const APODO={'Ninja':['Ninja','Ignacio Bernardo'],'Juli':['Juli','Julián Carneiro'],'Alex':['Alex','Alex Manby'],
- 'Gonzalo Nardo':['Gonchi'],'Victoria Arcasti':['Vicky'],'Tomás Pereyra':['Tona'],'Martina Iriarte':['Martu'],'Tomás Colombres':['Toto'],
- 'Ignacio Macintosh':['Nachito'],'Sofía Lanús':['Chopa'],'Facundo Daniele':['Facu'],'Agustín Güemes':['Agus'],'Benjamín Carneiro':['Benja']};
-P.forEach(p=>{const a=APODO[p.name];p.dn=a?a[0]+' ('+(a[1]||p.name)+')':p.name;p.nick=a?a[0]:p.name.split(' ')[0]});
+/* nombre completo para mostrar */
+const COMPLETO={'Ninja':'Ignacio Bernardo','Juli':'Julián Carneiro','Alex':'Alex Manby','Tomi Mastropietro':'Tomás Mastropietro'};
+P.forEach(p=>{p.dn=COMPLETO[p.name]||p.name;p.nick=p.dn.split(' ')[0]});
 const dnOf=n=>(P.find(p=>p.name===n)||{dn:n}).dn;
 
 /* rol de preguntas por persona; el resto usa los aspectos comunes hasta que estén sus preguntas */
@@ -356,7 +354,7 @@ function viewTasks(){
  <p class="sub">${esc(me.puesto)} · ${esc(me.team)}${socio?'':' · Preguntas de: '+esc(ROLES[rk].t)} · ${pend?pend+' pendiente'+(pend>1?'s':''):'Completaste todo ✓'}</p>
 
  ${socio?'':t('B__'+me.key+'__'+me.key,'B','Autoevaluación','Un nivel en cada pregunta, pensando en vos','B',me.key)}
- ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.etiqueta==='Dirección'?'Voto a '+tg.dn+' · Dirección':v.fmt==='C3'?'Voto transversal: '+tg.dn:x[1]+tg.dn),x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
+ ${mine.sort((a,b)=>order[a.fmt]-order[b.fmt]).map(v=>{const tg=byKey(v.evaluado),x=TXT[v.fmt];return t(v.fmt+'__'+me.key+'__'+tg.key,x[0],(v.etiqueta==='Dirección'?'Voto a '+tg.dn+' (Dirección)':v.fmt==='C3'?'Voto transversal: '+tg.dn:x[1]+tg.dn),x[2],v.fmt,tg.key,v.etiqueta)}).join('')}`;
  $('#chg').onclick=()=>{me=null;code=null;myItems={};myTasks=[];try{sessionStorage.removeItem('laugh-eval-code')}catch(e){};render()};
  app.querySelectorAll('.task').forEach(el=>el.onclick=()=>{ if(el.dataset.lock) return; openForm(el.dataset.fmt, el.dataset.tg, el.dataset.cl) });
 }
