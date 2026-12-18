@@ -153,7 +153,7 @@ const P = [
  ['Benjamín Carneiro','Compras','Compras']
 ].map(([name,puesto,team,k])=>({name,puesto,team,key:k||name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}));
 /* nombre completo para mostrar */
-const COMPLETO={'Ninja':'Ignacio Bernardo','Juli':'Julián Carneiro','Alex':'Alex Manby','Tomi Mastropietro':'Tomás Mastropietro'};
+const COMPLETO={"Ninja": "Ignacio Bernardo", "Juli": "Julián Carneiro", "Alex": "Alex Manby", "Tomi Mastropietro": "Tomás Mastropietro", "Wi": "Guadalupe Castro Guitart", "Kito": "Franco Capellini", "Jochi Urdampilleta": "Josefina Urdampilleta", "Javi García Fernández": "Javier García Fernández", "Luqui": "Lucas Gentileschi", "Juan": "Juan Landau", "Cande Ize": "Candelaria Ize", "Guada Leguizamón": "Guadalupe Leguizamón", "Nacho Castro Arce": "Ignacio Castro Arce", "Cata": "Catalina Bruzzi", "Iván": "Iván Villarreal", "Albertina": "Albertina Diaz Verellen", "Bautista Ponzano": "Juan Bautista Ponzano", "Miguel de Lucio": "Miguel Delucio", "Ignacio Macintosh": "Ignacio Mackintosh", "Dimas Gavina": "Dimas Gaviña", "Tomy Núñez": "Tomás Núñez Aguilar"};
 P.forEach(p=>{p.dn=COMPLETO[p.name]||p.name;p.nick=p.dn.split(' ')[0]});
 const dnOf=n=>(P.find(p=>p.name===n)||{dn:n}).dn;
 
@@ -578,7 +578,7 @@ function showDet(data){
  </tbody></table></div>`:''}
  ${asp.length?`<h3 style="margin-top:18px">Aspectos</h3><div class="cmp"><div class="h">Aspecto</div><div class="h">Autoevaluación</div><div class="h">Líder${As.length>1?'es (promedio)':''}</div>
  ${asp.map(k=>`<div><b>${k[0].toUpperCase()+k.slice(1)}</b></div><div>${x.B&&x.B.niveles[k]?LV[x.B.niveles[k]-1]:'—'}</div><div>${A&&A[k]?`<b>${lvTxt(A[k])}</b>`:'—'}</div>`).join('')}</div>`:''}
- ${As.map(L=>{const g=(Object.values(L.niveles).length?Object.entries(L.niveles):[]).filter(([k,v])=>[...asp].includes(k));const spread=As.length>1?asp.filter(k=>{const v=As.map(r=>r.niveles[k]).filter(Boolean);return v.length>1&&Math.max(...v)-Math.min(...v)>1}):[];return `<h3 style="margin-top:18px">De ${esc((byKey(L.evaluador)||{}).name||'líder')}</h3>
+ ${As.map(L=>{const g=(Object.values(L.niveles).length?Object.entries(L.niveles):[]).filter(([k,v])=>[...asp].includes(k));const spread=As.length>1?asp.filter(k=>{const v=As.map(r=>r.niveles[k]).filter(Boolean);return v.length>1&&Math.max(...v)-Math.min(...v)>1}):[];return `<h3 style="margin-top:18px">De ${esc((byKey(L.evaluador)||{}).dn||'líder')}</h3>
   ${spread.length?`<div class="warn">Diferencia de más de 1 punto entre líderes en: ${esc(spread.join(', '))}. Se conversa en la reunión de alineación.</div>`:''}
   ${asp.flatMap(k=>ex(L,k).map(t=>`<div class="quote"><b>${k}:</b> ${esc(t)}</div>`)).join('')}
   ${notes(x.p,L)}
@@ -587,7 +587,8 @@ function showDet(data){
    const per=def.items.map(q=>{const v=c.valid.map(r=>r.niveles[q.id]).filter(Boolean);return `<div><b>${esc(q.t)}</b></div><div>${v.length?lvTxt(mean(v)):'—'}</div><div>${v.length} voto${v.length===1?'':'s'}</div>`}).join('');
    return `<h3 style="margin-top:22px">${esc(c.l)}${c.k==='equipo'?' (anónimo)':''} · ${c.valid.length} voto${c.valid.length===1?'':'s'}</h3>
    ${c.valid.length?`<div class="cmp"><div class="h">Pregunta</div><div class="h">Promedio</div><div class="h">Votos</div>${per}</div>`:''}
-   ${c.valid.map(r=>{const who=c.k==='equipo'?'':esc((byKey(r.evaluador)||{}).dn||'')+': ';const q=r.cierre||{};const parts=[q.ej&&'<b>Ejemplo:</b> '+esc(q.ej),q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor)].filter(Boolean);return (parts.length?`<div class="quote">${who}${parts.join('\n')}</div>`:'')+notes(x.p,r)}).join('')}`}).join(''):''}
+   ${c.valid.map(r=>{const who=c.k==='equipo'?'':esc((byKey(r.evaluador)||{}).dn||'')+': ';const q=r.cierre||{};const parts=[q.ej&&'<b>Ejemplo:</b> '+esc(q.ej),q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor),...(c.fmt==='A'?asp.flatMap(k=>ex(r,k).map(t=>'<b>'+k+':</b> '+esc(t))):[])].filter(Boolean);return (parts.length?`<div class="quote">${who}${parts.join('\n')}</div>`:'')+notes(x.p,r)}).join('')}`}).join(''):''}
+ ${x.B&&(asp.some(k=>ex(x.B,k).length)||notes(x.p,x.B))?`<h3 style="margin-top:22px">Lo que escribió en su autoevaluación</h3>${asp.flatMap(k=>ex(x.B,k).map(t=>`<div class="quote"><b>${k}:</b> ${esc(t)}</div>`)).join('')}${notes(x.p,x.B)}`:''}
  ${(()=>{const D=rows.filter(r=>r.fmt==='D'&&r.evaluado===x.p.key);return D.length?`<h3 style="margin-top:22px">Input transversal sin puntaje · ${D.length}</h3>`+D.map(r=>{const q=r.cierre||{};return `<div class="quote">${esc((byKey(r.evaluador)||{}).dn||'')}: ${[q.proy&&'<b>Proyectos:</b> '+esc(q.proy),q.bien&&'<b>Bien:</b> '+esc(q.bien),q.mejor&&'<b>A mejorar:</b> '+esc(q.mejor),'Lideró su parte: '+esc((r.opciones||{}).lidero||'—')+' · Visibilidad: '+esc((r.opciones||{}).visib||'—')].filter(Boolean).join('\n')}</div>`}).join(''):''})()}
  </div>`;
 }
